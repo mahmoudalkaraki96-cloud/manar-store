@@ -17,3 +17,16 @@ CREATE TABLE IF NOT EXISTS platform_audit (
  id TEXT PRIMARY KEY, actor TEXT NOT NULL, action TEXT NOT NULL, store_id TEXT,
  details_json TEXT NOT NULL DEFAULT '{}', created_at INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS platform_store_licenses (
+ store_id TEXT PRIMARY KEY REFERENCES platform_stores(id),
+ starts_on TEXT NOT NULL, expires_on TEXT NOT NULL, renewed_at INTEGER,
+ updated_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS platform_database_samples (
+ store_id TEXT NOT NULL REFERENCES platform_stores(id),
+ database_id TEXT NOT NULL,
+ sampled_at INTEGER NOT NULL,
+ bytes INTEGER NOT NULL CHECK(bytes>=0),
+ PRIMARY KEY(store_id,sampled_at)
+);
+CREATE INDEX IF NOT EXISTS platform_database_recent ON platform_database_samples(sampled_at);
