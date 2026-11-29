@@ -8,6 +8,8 @@ on:
         default: bootstrap
         type: choice
         options: [bootstrap, prepare]
+  schedule:
+    - cron: '17 1 * * *'
   pull_request:
     paths: ['platform/control/**', 'scripts/platform-provision.mjs', 'scripts/platform-cloudflare.mjs', 'tests/platform-console.test.cjs', '.github/workflows/platform-console.yml']
 permissions:
@@ -16,7 +18,21 @@ concurrency:
   group: platform-console-provision
   cancel-in-progress: false
 jobs:
+  database-samples:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - env:
+          CLOUDFLARE_ACCOUNT_ID: 008c61df8c322c27b8d1c1137922e328
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node scripts/platform-database-samples.mjs
   console:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -48,6 +64,11 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: npx wrangler deploy --config platform-control.generated.jsonc
+      - name: Read initial database sizes
+        if: github.event_name == 'workflow_dispatch' && inputs.operation == 'bootstrap'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node scripts/platform-database-samples.mjs
       - uses: actions/upload-artifact@v4
         continue-on-error: true
         if: always() && github.event_name == 'workflow_dispatch' && inputs.operation == 'bootstrap'
