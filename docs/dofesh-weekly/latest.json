@@ -1,91 +1,79 @@
 {
-  "started_at": "2026-11-22T12:39:58.540304+02:00",
+  "started_at": "2026-11-29T13:26:55.203704+02:00",
   "mode": "apply",
   "status": "completed",
   "results": [
     {
-      "id": 4033,
-      "item_number": 5033,
-      "name": "كيس ديور ازرق مميز",
+      "id": 4109,
+      "item_number": 5109,
+      "name": "بروش عريس",
       "active": 0,
       "stock_quantity": 0,
-      "price_agorot": 2000,
-      "source_id": 1468,
+      "price_agorot": 1500,
+      "source_id": 1471,
       "status": "imported_draft",
-      "source_url": "https://dofesh.ps/?app=product.show.1468",
-      "images": 1,
-      "variants": 3,
-      "fields": 0
-    },
-    {
-      "id": 4034,
-      "item_number": 5034,
-      "name": "ستاند اكرليك قفص اسماء العروسين للخطوبة (تفصيل)",
-      "active": 0,
-      "stock_quantity": 0,
-      "price_agorot": 9500,
-      "source_id": 1467,
-      "status": "imported_draft",
-      "source_url": "https://dofesh.ps/?app=product.show.1467",
+      "source_url": "https://dofesh.ps/?app=product.show.1471",
       "images": 2,
       "variants": 2,
-      "fields": 2
+      "fields": 1
     },
     {
-      "id": 4035,
-      "item_number": 5035,
-      "name": "توزيعة مصحف ياسين مغلفة بشبرة وعبارة",
+      "id": 4110,
+      "item_number": 5110,
+      "name": "مادلية خارطة فلسطين",
       "active": 0,
       "stock_quantity": 0,
-      "price_agorot": 1200,
-      "source_id": 1466,
+      "price_agorot": 400,
+      "source_id": 1470,
       "status": "imported_draft",
-      "source_url": "https://dofesh.ps/?app=product.show.1466",
-      "images": 1,
-      "variants": 3,
-      "fields": 0
+      "source_url": "https://dofesh.ps/?app=product.show.1470",
+      "images": 3,
+      "variants": 2,
+      "fields": 1
     },
     {
-      "id": 4036,
-      "item_number": 5036,
-      "name": "صدفة شمع معطر مع حبات لولو",
+      "id": 4111,
+      "item_number": 5111,
+      "name": "علبة شفاف bvc مقاس 10*10*9",
       "active": 0,
       "stock_quantity": 0,
-      "price_agorot": 300,
-      "source_id": 1465,
+      "price_agorot": 1800,
+      "source_id": 1469,
       "status": "imported_draft",
-      "source_url": "https://dofesh.ps/?app=product.show.1465",
-      "images": 1,
-      "variants": 0,
-      "fields": 0
-    },
-    {
-      "id": 4037,
-      "item_number": 5037,
-      "name": "كيس كرتون مع خيط ذهبي مقاس (16*10*8)",
-      "active": 0,
-      "stock_quantity": 0,
-      "price_agorot": 2500,
-      "source_id": 1464,
-      "status": "imported_draft",
-      "source_url": "https://dofesh.ps/?app=product.show.1464",
+      "source_url": "https://dofesh.ps/?app=product.show.1469",
       "images": 1,
       "variants": 1,
       "fields": 0
     },
     {
-      "id": 4038,
-      "item_number": 5038,
-      "name": "مكرمية قوس قزح لون بيج",
-      "active": 0,
-      "stock_quantity": 0,
-      "price_agorot": 400,
+      "source_id": 1468,
+      "status": "skipped_error",
+      "reason": "ValueError"
+    },
+    {
+      "source_id": 1467,
+      "status": "skipped_error",
+      "reason": "ValueError"
+    },
+    {
+      "source_id": 1466,
+      "status": "skipped_error",
+      "reason": "ValueError"
+    },
+    {
+      "source_id": 1465,
+      "status": "skipped_error",
+      "reason": "ValueError"
+    },
+    {
+      "source_id": 1464,
+      "status": "skipped_error",
+      "reason": "ValueError"
+    },
+    {
       "source_id": 1463,
-      "status": "imported_draft",
-      "source_url": "https://dofesh.ps/?app=product.show.1463",
-      "images": 1,
-      "variants": 0,
-      "fields": 0
+      "status": "skipped_error",
+      "reason": "ValueError"
     },
     {
       "source_id": 1462,
@@ -6756,6 +6744,6 @@
     }
   ],
   "pages": 22,
-  "cards": 1312,
-  "updated_at": "2026-11-22T14:33:34.819627+02:00"
+  "cards": 1315,
+  "updated_at": "2026-11-29T15:20:42.225957+02:00"
 }
