@@ -5,6 +5,7 @@ import {groupProvisioningJobs} from "./job-history";
 import {previewIdentity} from '../../worker/preview-access';
 import {storeDraft,publicRecord,resourceNames} from './model';
 import {html} from './ui';
+import {licenseDates} from './operations';
 interface Statement{bind(...values:unknown[]):Statement;all<T=Record<string,unknown>>():Promise<{results:T[]}>;first<T=Record<string,unknown>>():Promise<T|null>;run():Promise<{meta:{changes?:number}}>}
 interface Env{PLATFORM_DB:{prepare(sql:string):Statement;batch(statements:Statement[]):Promise<unknown[]>};PREVIEW_ACCESS_TEAM?:string;PREVIEW_ACCESS_AUD?:string;PREVIEW_ALLOWED_EMAILS?:string;PLATFORM_VERSION?:string;PLATFORM_RELEASE_BUILD_HOOK?:string}
 const json=(body:unknown,status=200)=>Response.json(body,{status,headers:{'cache-control':'no-store','x-content-type-options':'nosniff','x-robots-tag':'noindex, nofollow'}});
@@ -20,6 +21,29 @@ export default {async fetch(request:Request,env:Env):Promise<Response>{
  if(/^\/api\/stores\/[a-z0-9-]+\/admin-accounts/.test(url.pathname))return accountsApi(request,env,actor);
  if(/^\/api\/stores\/[a-z0-9-]+\/theme(?:\/|$)/.test(url.pathname))return themesApi(request,env,actor);
  if(url.pathname.startsWith('/api/releases'))return publishingApi(request,env,actor);
+ if(request.method==='GET'&&url.pathname==='/api/operations'){
+  const [licenses,samples]=await Promise.all([
+   env.PLATFORM_DB.prepare('SELECT store_id,starts_on,expires_on,renewed_at FROM platform_store_licenses').all(),
+   env.PLATFORM_DB.prepare(`SELECT d.store_id,d.sampled_at,d.bytes FROM platform_database_samples d
+    JOIN platform_stores s ON s.id=d.store_id AND d.database_id=json_extract(s.resources_json,'$.databaseId')
+    WHERE d.sampled_at>=? ORDER BY d.sampled_at`).bind(Date.now()-31*86400000).all(),
+  ]);
+  return json({licenses:licenses.results,samples:samples.results,ceilingBytes:10_000_000_000});
+ }
+ const licenseMatch=url.pathname.match(/^\/api\/stores\/([a-z0-9-]+)\/license$/);
+ if(request.method==='PUT'&&licenseMatch){
+  const id=licenseMatch[1],input=await body(request),dates=licenseDates(input.startsOn,input.expiresOn),now=Date.now();
+  if(!dates)return json({error:'أدخل تاريخ تفعيل وانتهاء صالحين.'},400);
+  if(!await env.PLATFORM_DB.prepare('SELECT id FROM platform_stores WHERE id=?').bind(id).first())return json({error:'المتجر غير موجود.'},404);
+  await env.PLATFORM_DB.batch([
+   env.PLATFORM_DB.prepare(`INSERT INTO platform_store_licenses(store_id,starts_on,expires_on,updated_at)
+    VALUES(?,?,?,?) ON CONFLICT(store_id) DO UPDATE SET starts_on=excluded.starts_on,expires_on=excluded.expires_on,
+    renewed_at=CASE WHEN excluded.expires_on>platform_store_licenses.expires_on THEN excluded.updated_at ELSE platform_store_licenses.renewed_at END,
+    updated_at=excluded.updated_at`).bind(id,dates.starts,dates.expires,now),
+   audit(env,actor,'store.license_saved',id,dates),
+  ]);
+  return json({ok:true});
+ }
  if(request.method==='GET'&&url.pathname==='/api/state'){
   const [stores,jobs,events]=await Promise.all([env.PLATFORM_DB.prepare('SELECT * FROM platform_stores ORDER BY created_at DESC,id').all(),env.PLATFORM_DB.prepare('SELECT id,store_id,operation,status,stage,error_code,attempts,created_at,updated_at FROM platform_jobs ORDER BY created_at DESC LIMIT 40').all(),env.PLATFORM_DB.prepare('SELECT actor,action,store_id,details_json,created_at FROM platform_audit ORDER BY created_at DESC LIMIT 25').all()]);
   return json({version:env.PLATFORM_VERSION||'0.3.0',actor,stores:stores.results.map(publicRecord),jobs:jobs.results,jobGroups:groupProvisioningJobs(jobs.results),events:events.results});
