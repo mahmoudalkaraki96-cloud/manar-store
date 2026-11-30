@@ -139,7 +139,7 @@ def store_images(p,directory,public_origin,account):
    if os.name=='nt':command[0]='npx.cmd'
    result=subprocess.run(command,capture_output=True,text=True,env={**os.environ,'CLOUDFLARE_ACCOUNT_ID':account})
    if result.returncode:raise RuntimeError('R2 upload failed; check local Wrangler login')
-  mapping[url]=public_origin.rstrip('/')+'/media/imports/'+digest+'.webp'
+  mapping[url]='/media/imports/'+digest+'.webp'  # 1.10.4: store-relative, never an old address
  p['images']=[mapping[u] for u in p.get('images',[])]
  for v in p.get('variants',[]):v['images']=[mapping[u] for u in v.get('images',[])]
  videos=[]
@@ -154,7 +154,7 @@ def store_images(p,directory,public_origin,account):
    file.write_bytes(data)
   command=['npx.cmd' if os.name=='nt' else 'npx','--no-install','wrangler','r2','object','put',BUCKET+'/'+key,'--file',str(file.resolve()),'--remote','--content-type','video/'+('quicktime' if suffix=='.mov' else suffix[1:])]
   if subprocess.run(command,capture_output=True,env={**os.environ,'CLOUDFLARE_ACCOUNT_ID':account}).returncode:raise RuntimeError('R2 video upload failed')
-  videos.append(public_origin.rstrip('/')+'/media/'+key)
+  videos.append('/media/'+key)
  p['videos']=videos
  return p
 

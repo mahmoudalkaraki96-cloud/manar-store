@@ -2810,6 +2810,11 @@
 - rooms.css, phone only (max-width:859px): .details becomes a wrapping row — category, then price with the favourite button beside it; quantity label hidden and the input matches the 52px add button; productSectionDivider hidden (the description card has its own heading); smaller margins/padding on gallery, divider lines, variants, share row, description, reviews, policies and related products; related heading on one line.
 - Verified by injecting the CSS on live Rokon (375px): page 2848px → 2517px.
 
+## 2026-11-30 (Asia/Hebron) — MEDIA-UPKEEP / candidate 1.10.4
+- Read-only audit of the three buckets (8.3 GB, 56k objects) vs every text column in D1: unused files ~140 MB only. AI-edited images (edited/) were lossless WebP 1024x1536 at ~1.5 MB (~4.5 GB). Manar had 2,815 product images hotlinked from jabaristore.com/dofesh.ps (2,460 of them the supplier's 450px copy; -IDX is ~900px). Rokon had 7,775 product_media rows with absolute rokon-store.*.workers.dev links, still written by tools/rokon_import.
+- scripts/media-maintenance.mjs (nightly, before thumbnails; MODE preview/apply, STEPS links,ai): supplier images → imports/supplier/<sha256>.<ext> as downloaded (resized to 2048 WebP q90 only if larger), own-address links → /media/ path when the key exists, backup JSON to backups/media-links/, batched UPDATE (33 pairs per statement). edited/*.webp ≥600 KB and lossless → WebP q90 effort 5 if ≥20% smaller; original kept under archive/ai-lossless/ for 30 days; skip list at maintenance/ai-compress-skip.json.
+- Local preview: manar 2,805 copyable (2,456 via -IDX), 10 supplier 404s (inactive products); rokon 7,442 distinct own links, 0 missing keys; AI sample 12+12 images 17 MB → 2 MB per store.
+
 ## 2026-11-28 (Asia/Hebron) — THUMBS-PREMADE / candidate 1.10.3
 - Owner: cart and cards can share one small copy; product page AVIF stays (approved for quality). thumbnailWidth maps every request ≤480 to 384 (256 still accepted for old links). Upload makes PREMADE_WIDTHS [384, 1080] WebP with the WASM codecs.
 - Missing AVIF no longer 302s on every view: the route answers with the stored (or newly made) WebP of the same width, cache 1h.
