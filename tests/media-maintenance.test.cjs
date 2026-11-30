@@ -25,3 +25,12 @@ test('1.10.4: the nightly workflow runs the upkeep before thumbnails; Rokon impo
  assert.ok(r.includes("mapping[url]='/media/imports/'+digest+'.webp'"));
  assert.ok(!r.includes("public_origin.rstrip('/')+'/media/"));
 });
+test('1.10.4: large supplier PNGs become WebP q90; the PNG is archived only after links move',()=>{
+ const s=read('scripts/media-maintenance.mjs');
+ assert.ok(s.includes('export const PNG={maxBytes:300_000,quality:90,archive:"archive/supplier-png/"};'));
+ assert.ok(s.includes('if(type.ext==="png"&&bytes.length>PNG.maxBytes)'),'new supplier copies follow the same rule');
+ const f=s.slice(s.indexOf('async function convertSupplierPngs'));
+ assert.ok(f.indexOf('backups/media-links/')<f.indexOf('await updateLinks(store,changes)'));
+ assert.ok(f.indexOf('await updateLinks(store,changes)')<f.indexOf('await r2Delete(store,c.pngKey)'),'PNG removed only after links point at the WebP');
+ assert.ok(s.includes('o.key.startsWith("archive/")&&Date.parse(o.last_modified)<cutoff'),'one 30-day expiry for both archives');
+});

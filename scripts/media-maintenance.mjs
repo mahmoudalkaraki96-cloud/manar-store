@@ -18,10 +18,13 @@ export const SUPPLIER_HOSTS=["jabaristore.com","dofesh.ps"];
 export const OWN_HOST=/^[a-z0-9-]+\.mahmoud-alkaraki96\.workers\.dev$/;
 export const AI={prefix:"edited/",minBytes:600_000,quality:90,minSaving:0.2,archive:"archive/ai-lossless/",archiveDays:30};
 const MAX_SIDE=2048,MAX_DOWNLOAD=15_000_000;
+// 1.10.4: suppliers often send product photos as PNG of 1-3 MB; above this size they are stored as WebP q90.
+export const PNG={maxBytes:300_000,quality:90,archive:"archive/supplier-png/"};
+async function smallerWebp(bytes,quality){if(!sharp)return null;try{const out=await sharp(bytes,{failOn:"none"}).rotate().webp({quality,effort:5}).toBuffer();return out.length<=bytes.length*0.8?out:null}catch{return null}}
 
 const token=process.env.CLOUDFLARE_API_TOKEN,account=process.env.CLOUDFLARE_ACCOUNT_ID;
 const MODE=(process.env.MODE||"apply").trim(),APPLY=MODE==="apply";
-const only=(process.env.STORE||"all").trim(),STEPS=new Set((process.env.STEPS||"links,ai").split(",").map(s=>s.trim()));
+const only=(process.env.STORE||"all").trim(),STEPS=new Set((process.env.STEPS||"links,pngs,ai").split(",").map(s=>s.trim()));
 const sharp=process.env.SHARP_DIR?createRequire(process.env.SHARP_DIR.replace(/\/?$/,"/"))("sharp"):null;
 const api=`https://api.cloudflare.com/client/v4/accounts/${account}`;
 
@@ -102,6 +105,7 @@ async function fixLinks(store,keys,report){
       if(got.status!==200){if(index===supplierCandidates(url).length-1)failed[got.status]=(failed[got.status]||0)+1;continue}
       let {bytes,type}=got;
       if(sharp){const meta=await sharp(bytes,{failOn:"none"}).metadata().catch(()=>null);if(meta&&Math.max(meta.width||0,meta.height||0)>MAX_SIDE){bytes=await sharp(bytes,{failOn:"none"}).rotate().resize({width:MAX_SIDE,height:MAX_SIDE,fit:"inside"}).webp({quality:90}).toBuffer();type={ext:"webp",mime:"image/webp"}}}
+      if(type.ext==="png"&&bytes.length>PNG.maxBytes){const webp=await smallerWebp(bytes,PNG.quality);if(webp){bytes=webp;type={ext:"webp",mime:"image/webp"}}}
       const key=supplierKey(url,type.ext);
       if(keys.has(key))reused++;else{if(APPLY)await r2Put(store,key,bytes,type.mime);keys.add(key);copied++}
       if(index===0&&candidate!==url)larger++;
@@ -114,6 +118,29 @@ async function fixLinks(store,keys,report){
     await updateLinks(store,changes);
   }
   Object.assign(report,{ownFixed:changes.filter(c=>c.kind==="own").length,ownMissing,supplierLinks:supplier.length,supplierCopied:copied,supplierReused:reused,supplierLarger:larger,supplierFailed:Object.values(failed).reduce((s,v)=>s+v,0),failedBy:failed,otherHosts:Object.fromEntries(other)});
+}
+
+/** Supplier PNGs copied before the PNG rule: re-saved as WebP, links moved (backup first), PNG kept 30 days in the archive. */
+async function convertSupplierPngs(store,objects,keys,report){
+  const jobs=objects.filter(o=>o.key.startsWith("imports/supplier/")&&o.key.endsWith(".png")&&Number(o.size)>PNG.maxBytes);
+  const changes=[];let before=0,after=0,kept=0,failed=0;
+  await pool(jobs,async o=>{
+    try{
+      const original=await r2Get(store,o.key),webp=await smallerWebp(original,PNG.quality);
+      if(!webp){kept++;return}
+      const key=o.key.replace(/\.png$/,".webp");
+      if(APPLY&&!keys.has(key))await r2Put(store,key,webp,"image/webp");
+      keys.add(key);changes.push({from:"/media/"+o.key,to:"/media/"+key,kind:"png",pngKey:o.key,original});
+      before+=original.length;after+=webp.length;
+    }catch(e){failed++;if(failed<=5)console.log(`  PNG convert failed ${o.key}: ${e instanceof Error?e.message:e}`)}
+  },4);
+  if(changes.length&&APPLY){
+    await r2Put(store,`backups/media-links/${new Date().toISOString().replace(/[:.]/g,"-")}-png.json`,Buffer.from(JSON.stringify(changes.map(({from,to,kind})=>({from,to,kind})))),"application/json");
+    await updateLinks(store,changes);
+    // Only after the links point at the WebP: the PNG moves to the archive (thumbnails share the same key without extension).
+    await pool(changes,async c=>{await r2Put(store,PNG.archive+c.pngKey,c.original,"image/png");await r2Delete(store,c.pngKey)},4);
+  }
+  Object.assign(report,{pngConverted:changes.length,pngMbBefore:Math.round(before/1e6),pngMbAfter:Math.round(after/1e6),pngKept:kept,pngFailed:failed});
 }
 
 function isLossless(head){return head.toString("ascii",0,4)==="RIFF"&&(head.toString("ascii",12,16)==="VP8L"||head.toString("ascii",12,16)==="VP8X"&&head.indexOf("VP8L")>0)}
@@ -135,10 +162,13 @@ async function compressAi(store,objects,report){
     }catch(e){failed++;if(failed<=5)console.log(`  AI compress failed ${o.key}: ${e instanceof Error?e.message:e}`)}
   },4);
   if(APPLY&&skip.size)await r2Put(store,skipKey,Buffer.from(JSON.stringify([...skip])),"application/json");
-  // The uncompressed copies are kept for 30 days in case a compressed image needs to be put back.
+  Object.assign(report,{aiCandidates:jobs.length,aiCompressed:done,aiMbBefore:Math.round(before/1e6),aiMbAfter:Math.round(after/1e6),aiKept:kept,aiFailed:failed});
+}
+// Uncompressed AI images and replaced supplier PNGs are kept for 30 days in case one needs to be put back.
+async function expireArchive(store,objects,report){
   const cutoff=Date.now()-AI.archiveDays*86400000;let expired=0;
-  for(const o of objects)if(o.key.startsWith(AI.archive)&&Date.parse(o.last_modified)<cutoff){if(APPLY)await r2Delete(store,o.key);expired++}
-  Object.assign(report,{aiCandidates:jobs.length,aiCompressed:done,aiMbBefore:Math.round(before/1e6),aiMbAfter:Math.round(after/1e6),aiKept:kept,aiFailed:failed,archiveExpired:expired});
+  for(const o of objects)if(o.key.startsWith("archive/")&&Date.parse(o.last_modified)<cutoff){if(APPLY)await r2Delete(store,o.key);expired++}
+  report.archiveExpired=expired;
 }
 
 const reports=[];
@@ -146,12 +176,14 @@ for(const store of STORES.filter(s=>only==="all"||s.id===only)){
   const started=Date.now(),report={store:store.name};
   const objects=await listObjects(store);const keys=new Set(objects.map(o=>o.key));
   if(STEPS.has("links"))await fixLinks(store,keys,report);
+  if(STEPS.has("pngs"))await convertSupplierPngs(store,objects,keys,report);
   if(STEPS.has("ai"))await compressAi(store,objects,report);
+  await expireArchive(store,objects,report);
   report.minutes=Math.round((Date.now()-started)/600)/100;
   reports.push(report);console.log(JSON.stringify(report));
 }
 const lines=[`## صيانة الصور (${APPLY?"تنفيذ":"معاينة بدون تغيير"})`,"",
-  "| المتجر | روابط العنوان القديم صُلّحت | صور موردين انتقلت | منها بالنسخة الأكبر | فشلت عند المورد | صور ذكاء اصطناعي انضغطت | قبل → بعد (MB) | أرشيف انمسح بعد 30 يوم |","|---|---|---|---|---|---|---|---|",
-  ...reports.map(r=>`| ${r.store} | ${r.ownFixed??"—"} | ${r.supplierLinks==null?"—":r.supplierCopied+r.supplierReused} | ${r.supplierLarger??"—"} | ${r.supplierFailed??"—"} | ${r.aiCompressed??"—"} | ${r.aiCompressed==null?"—":r.aiMbBefore+" → "+r.aiMbAfter} | ${r.archiveExpired??"—"} |`)];
+  "| المتجر | روابط العنوان القديم صُلّحت | صور موردين انتقلت | منها بالنسخة الأكبر | فشلت عند المورد | PNG موردين صارت WebP | قبل → بعد (MB) | صور ذكاء اصطناعي انضغطت | قبل → بعد (MB) | أرشيف انمسح بعد 30 يوم |","|---|---|---|---|---|---|---|---|---|---|",
+  ...reports.map(r=>`| ${r.store} | ${r.ownFixed??"—"} | ${r.supplierLinks==null?"—":r.supplierCopied+r.supplierReused} | ${r.supplierLarger??"—"} | ${r.supplierFailed??"—"} | ${r.pngConverted??"—"} | ${r.pngConverted==null?"—":r.pngMbBefore+" → "+r.pngMbAfter} | ${r.aiCompressed??"—"} | ${r.aiCompressed==null?"—":r.aiMbBefore+" → "+r.aiMbAfter} | ${r.archiveExpired??"—"} |`)];
 if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,lines.join("\n")+"\n\n");
 console.log(lines.join("\n"));
