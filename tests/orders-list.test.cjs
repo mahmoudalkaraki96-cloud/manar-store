@@ -12,7 +12,7 @@ test('1.9.9: orders list has status tabs with counts, city and period filters, t
  assert.match(panel,/const pageSize=25/);
  assert.match(panel,/className="orderRowMenuCell"/,'row menu keeps quick status and WhatsApp');
  assert.match(panel,/quickStatus\(order,event\.target\.value\)/);
- assert.match(panel,/<OrderWhatsAppLinks phone=\{order\.phone\}\/>/);
+ assert.match(panel,/<OrderWhatsAppLinks phone=\{order\.phone\} message=\{trackingMessage\(order\)\}\/>/,'1.10.6: row WhatsApp carries the order page link');
  assert.doesNotMatch(panel,/className="orderSummaryList"/,'old card list removed');
  assert.match(read('app/admin/Dashboard.tsx'),/onNavigate\('الطلبات','working'\)/,'dashboard opens confirmed + preparing');
  assert.match(panel,/statusFilter==="working"&&\["confirmed","preparing"\]/);
