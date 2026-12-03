@@ -93,3 +93,20 @@ test("confirmation resolves a recreated historical variant by its saved label",a
 test("status-only changes retain all prices, fees, line details and reject a stale list version",async()=>{const {saveOrderEdit}=await modulePromise,db=fixture();db.sql.exec("UPDATE orders SET shipping_agorot=500,discount_agorot=100,total_agorot=3100;INSERT INTO order_extra_fees VALUES(1,'تغليف',200,1)");const before=items(db),fees=db.sql.prepare('SELECT * FROM order_extra_fees').all();await saveOrderEdit(db,1,{status:'confirmed',editVersion:0});assert.equal(row(db).status,'confirmed');assert.equal(row(db).shipping_agorot,500);assert.equal(row(db).discount_agorot,100);assert.equal(row(db).total_agorot,3100);assert.deepEqual(items(db),before);assert.deepEqual(db.sql.prepare('SELECT * FROM order_extra_fees').all(),fees);assert.equal(stock(db),8);await assert.rejects(()=>saveOrderEdit(db,1,{status:'shipped',editVersion:0}),/جهاز آخر/);assert.equal(row(db).status,'confirmed')});
 
 test("untracked orders confirm/edit/cancel at zero stock without movement, while sales counts remain correct",async()=>{const {saveOrderEdit}=await modulePromise,db=fixture();db.sql.exec(fs.readFileSync("drizzle/0034_order_inventory_policy.sql","utf8"));db.sql.exec("UPDATE products SET stock_quantity=0 WHERE id=1; INSERT INTO order_inventory_policies VALUES(1,0)");await saveOrderEdit(db,1,{status:"confirmed",editVersion:0});assert.equal(db.sql.prepare("SELECT stock_quantity FROM products WHERE id=1").get().stock_quantity,0);assert.equal(db.sql.prepare("SELECT order_count FROM products WHERE id=1").get().order_count,2);await saveOrderEdit(db,1,{status:"cancelled",editVersion:1});assert.equal(db.sql.prepare("SELECT stock_quantity FROM products WHERE id=1").get().stock_quantity,0);assert.equal(db.sql.prepare("SELECT order_count FROM products WHERE id=1").get().order_count,0);await saveOrderEdit(db,1,{status:"confirmed",editVersion:2});assert.equal(db.sql.prepare("SELECT stock_quantity FROM products WHERE id=1").get().stock_quantity,0)});
+test("1.10.8: short stock names the items; confirming anyway stops stock at 0 and cancelling returns it",async()=>{
+ const {saveOrderEdit}=await modulePromise,db=fixture();
+ db.sql.exec("UPDATE products SET stock_quantity=1 WHERE id=1");
+ await assert.rejects(saveOrderEdit(db,1,{status:"confirmed"}),e=>e.status===409&&e.details.code==="stock_shortage"&&e.message.includes("منتج")&&JSON.stringify(e.details.shortages)===JSON.stringify([{name:"منتج",available:1,needed:2}]));
+ assert.equal(row(db).status,"new");assert.equal(stock(db),1);
+ await saveOrderEdit(db,1,{status:"confirmed",allowShortage:true});
+ assert.equal(row(db).status,"confirmed");assert.equal(stock(db),0);assert.equal(row(db).inventory_committed,1);
+ await saveOrderEdit(db,1,{status:"cancelled"});assert.equal(stock(db),2);
+ const db2=fixture();db2.sql.exec("UPDATE product_variants SET stock_quantity=0 WHERE id=10");
+ await assert.rejects(saveOrderEdit(db2,1,{editVersion:0,status:"confirmed",items:[{productId:2,variantId:10,quantity:1,unitPrice:2}]}),e=>e.details.shortages[0].name==="خيارات (أحمر)");
+});
+test("1.10.8: the admin panel asks before saving with short stock and the route sends the details",()=>{
+ const panel=fs.readFileSync("app/admin/OrdersPanel.tsx","utf8"),index=fs.readFileSync("worker/index.ts","utf8");
+ assert.match(panel,/d\.code==="stock_shortage"&&window\.confirm/);
+ assert.equal((panel.match(/await putOrder\(/g)||[]).length,3,"single, quick and bulk status changes");
+ assert.match(index,/json\(\{\.\.\.error\.details,error:error\.message\}/);
+});

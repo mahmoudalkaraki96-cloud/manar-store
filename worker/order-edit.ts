@@ -8,7 +8,7 @@ interface Statement {
 interface Database {prepare(sql:string):Statement;batch(statements:Statement[]):Promise<unknown>}
 type Row=Record<string,unknown>;
 type Line={productId:number|null;variantId:number|null;itemNumber:number|null;productName:string;variantLabel:string|null;customizations:string;notes:string|null;quantity:number;unit:number};
-export class OrderEditError extends Error {constructor(message:string,public status=400){super(message)}}
+export class OrderEditError extends Error {constructor(message:string,public status=400,public details:Record<string,unknown>={}){super(message)}}
 const text=(value:unknown)=>typeof value==="string"?value.trim():"";
 export function money(value:unknown,label:string):number{
  if((typeof value!=="number"&&typeof value!=="string")||String(value).trim()===""||!Number.isFinite(Number(value))||Number(value)<0||Number(value)>10000000)throw new OrderEditError(label+" غير صحيح");
@@ -93,12 +93,26 @@ export async function saveOrderEdit(db:Database,id:number,body:Row){
  for(const [key,l] of oldStock)deltas.set(key,{...l,quantity:wasCommitted?-l.quantity:0});
  for(const [key,l] of newStock){const old=deltas.get(key);deltas.set(key,{...l,quantity:(old?.quantity||0)+(willCommit?l.quantity:0)})}
  if(wasCommitted)for(const line of oldLines)if(line.productId!=null&&line.variantId==null&&line.variantLabel&&[...deltas.values()].some(d=>d.productId===line.productId&&d.quantity!==0))throw new OrderEditError("متغير قديم لهذا الطلب تغيّر في الكتالوج؛ حركة مخزونه تحتاج مراجعة",409);
+ // 1.10.8: name the items that are short instead of a vague rollback; the admin may confirm anyway (stock stops at 0).
+ const allowShortage=body.allowShortage===true,shortages:Array<{name:string;available:number;needed:number}>=[];
+ for(const delta of deltas.values()){
+  if(delta.quantity<=0)continue;
+  const stockRow=delta.variantId==null
+   ?await db.prepare("SELECT name,stock_quantity FROM products WHERE id=?").bind(delta.productId).first<Row>()
+   :await db.prepare("SELECT p.name,v.stock_quantity,(SELECT GROUP_CONCAT(pov.value,' / ') FROM variant_option_values vov JOIN product_option_values pov ON pov.id=vov.option_value_id WHERE vov.variant_id=v.id) AS label FROM product_variants v JOIN products p ON p.id=v.product_id WHERE v.id=?").bind(delta.variantId).first<Row>();
+  const available=Math.max(0,Number(stockRow?.stock_quantity||0));
+  if(available>=delta.quantity)continue;
+  const name=String(stockRow?.name||lines.find(line=>line.productId===delta.productId)?.productName||"صنف")+(stockRow?.label?" ("+String(stockRow.label)+")":"");
+  shortages.push({name,available,needed:delta.quantity});
+ }
+ if(shortages.length&&!allowShortage)throw new OrderEditError("المخزون ما بكفي: "+shortages.map(s=>s.name+" (المتوفر "+s.available+" والمطلوب "+s.needed+")").join(" · "),409,{code:"stock_shortage",shortages});
  const now=Date.now(),token=crypto.randomUUID(),statements:Statement[]=[];
  // A failed CHECK rolls back the entire D1 batch, including stock and item writes.
  statements.push(db.prepare("INSERT INTO order_edit_guards(token,valid) VALUES (?,CASE WHEN EXISTS(SELECT 1 FROM orders WHERE id=? AND edit_version=? AND deleted_at IS NULL) THEN 1 ELSE 0 END)").bind(token,id,version));
  for(const delta of deltas.values()){
   if(!delta.quantity)continue;
   const table=delta.variantId==null?"products":"product_variants",stockId=delta.variantId??delta.productId;
+  if(allowShortage&&delta.quantity>0){statements.push(db.prepare(`UPDATE ${table} SET stock_quantity=MAX(0,stock_quantity-?),updated_at=? WHERE id=?`).bind(delta.quantity,now,stockId));continue}
   statements.push(db.prepare(`INSERT INTO order_edit_guards(token,valid) VALUES (?,CASE WHEN EXISTS(SELECT 1 FROM ${table} WHERE id=? AND (stock_quantity>=? OR ?<0)) THEN 1 ELSE 0 END)`).bind(token+":"+table+stockId,stockId,delta.quantity,delta.quantity));
   statements.push(db.prepare(`UPDATE ${table} SET stock_quantity=stock_quantity-?,updated_at=? WHERE id=?`).bind(delta.quantity,now,stockId));
  }
