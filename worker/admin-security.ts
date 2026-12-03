@@ -10,7 +10,9 @@ export type AdminActor={id:number;email:string;name:string;owner:boolean;platfor
 export function platformAdminEmail(env:SecurityEnv){return String(env.PLATFORM_ADMIN_EMAIL||'').trim().toLowerCase()}
 const isPlatformAdminEmail=(env:SecurityEnv,email:unknown)=>{const configured=platformAdminEmail(env);return Boolean(configured)&&String(email||'').trim().toLowerCase()===configured};
 export class SecurityError extends Error {constructor(message:string,public status=400){super(message)}}
-const COOKIE='__Host-manar_admin_session',MAX_AGE=8*60*60;
+// 1.10.7: the owner asked for long admin sessions; logout, password change and deactivation still end them.
+export const ADMIN_SESSION_MAX_AGE=30*24*60*60;
+const COOKIE='__Host-manar_admin_session',MAX_AGE=ADMIN_SESSION_MAX_AGE;
 const response=(body:unknown,status=200,headers:HeadersInit={})=>Response.json(body,{status,headers:{'cache-control':'no-store','x-content-type-options':'nosniff',...headers}});
 const hex=()=>randomBytes(32).toString('hex');
 export async function digest(text:string){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),b=>b.toString(16).padStart(2,'0')).join('')}

@@ -68,3 +68,10 @@ test('without PLATFORM_ADMIN_EMAIL nobody can open the theme setting',async()=>{
  const r=await adminRequest(request('/api/admin/theme','GET',undefined,t),env,async()=>null);assert.equal(r.status,403);
  const me=await security.authApi(request('/api/admin/auth/me','GET',undefined,t),env);assert.equal((await me.json()).actor.platformAdmin,false);
 });
+
+test("1.10.7: admin sessions last 30 days (cookie and stored expiry use the same value)",()=>{
+ assert.equal(security.ADMIN_SESSION_MAX_AGE,30*24*60*60);
+ const source=require("node:fs").readFileSync("worker/admin-security.ts","utf8");
+ assert.match(source,/MAX_AGE=ADMIN_SESSION_MAX_AGE/);
+ assert.match(source,/now\+MAX_AGE\*1000/);
+});
