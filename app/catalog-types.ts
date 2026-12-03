@@ -58,6 +58,8 @@ export type Product = {
   imageAlt?: string;
   description: string;
   specifications?: string;
+  /** 1.10.5: ids of the "ordered together" items, in the owner's order. */
+  companions?: number[];
   stock: number;
   inStock: boolean;
   active: boolean;

@@ -696,3 +696,29 @@ button.cartItemName{color:var(--admin-accent,#11816b)}button.cartItemName:hover{
 .cartDialogSourcing{padding:12px 18px;overflow:auto;flex:1}
 .cartDialogSourcing .cartItemName{font-weight:700}
 @media(max-width:600px){.sourcingGroup li{flex-wrap:wrap}.sourcingLineMoney{flex-basis:100%;flex-direction:row;justify-content:flex-end;flex-wrap:wrap;gap:4px 10px}.sourcingGroupMoney{align-items:flex-start}}
+/* 1.10.5: "يُطلب معه عادةً" picker in the product editor */
+.adminRedesign .companionPicker .editorCardHead small{color:var(--admin-muted);font-size:12px}
+.adminRedesign .companionHint{margin:6px 0 12px;color:var(--admin-muted);font-size:13px;line-height:1.6}
+.adminRedesign .companionSearch{position:relative}
+.adminRedesign .companionSearch input{width:100%;box-sizing:border-box;height:42px;padding:0 14px;border:1px solid var(--admin-line);border-radius:10px;background:var(--admin-input,var(--admin-panel));color:var(--admin-ink);font:inherit}
+.adminRedesign .companionResults{position:absolute;inset-inline:0;top:calc(100% + 4px);z-index:30;max-height:320px;overflow:auto;border:1px solid var(--admin-line);border-radius:12px;background:var(--admin-panel);box-shadow:0 12px 30px rgba(0,0,0,.14);padding:4px}
+.adminRedesign .companionResults.empty{padding:12px;color:var(--admin-muted);font-size:13px}
+.adminRedesign .companionResults button{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border:0;border-radius:8px;background:none;color:var(--admin-ink);text-align:start;cursor:pointer;font:inherit}
+.adminRedesign .companionResults button:hover,.adminRedesign .companionResults button:focus-visible{background:var(--admin-soft)}
+.adminRedesign .companionResults img,.adminRedesign .companionResults .adminThumbEmpty,.adminRedesign .companionList img,.adminRedesign .companionList .adminThumbEmpty{width:42px;height:42px;flex:0 0 42px;border-radius:8px;object-fit:cover;background:var(--admin-soft);display:flex;align-items:center;justify-content:center}
+.adminRedesign .companionResults span,.adminRedesign .companionInfo{display:flex;flex-direction:column;min-width:0;flex:1}
+.adminRedesign .companionResults b,.adminRedesign .companionInfo b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adminRedesign .companionResults small,.adminRedesign .companionInfo small{color:var(--admin-muted);font-size:12px}
+.adminRedesign .companionResults i{font-style:normal;color:var(--admin-accent);font-size:18px}
+.adminRedesign .companionList{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.adminRedesign .companionList li{display:flex;align-items:center;gap:10px;padding:6px 8px;border:1px solid var(--admin-line);border-radius:10px;background:var(--admin-panel)}
+.adminRedesign .companionList li.dragging{opacity:.45}
+.adminRedesign .companionHandle{cursor:grab;color:var(--admin-muted);letter-spacing:-3px;user-select:none}
+.adminRedesign .companionInfo em{font-style:normal;font-size:12px;color:#b45309}
+.adminRedesign .companionMove{display:flex;flex-direction:column}
+.adminRedesign .companionMove button,.adminRedesign .companionRemove{border:0;background:none;color:var(--admin-muted);cursor:pointer;font-size:11px;padding:2px 6px;line-height:1}
+.adminRedesign .companionMove button:disabled{opacity:.3;cursor:default}
+.adminRedesign .companionRemove{font-size:15px;padding:6px 8px;border-radius:8px}
+.adminRedesign .companionRemove:hover{background:#fdecec;color:#c62828}
+.adminRedesign .companionBoth{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:14px;font-size:13.5px;cursor:pointer}
+.adminRedesign .companionBoth small{color:var(--admin-muted);font-size:12px}

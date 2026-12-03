@@ -31,7 +31,8 @@ export function productPreview(id:number|string):CatalogResponse|undefined{
  const product=known.get(Number(id));
  if(!product)return undefined;
  const related=[...known.values()].filter(item=>item.id!==product.id&&item.categoryId===product.categoryId).slice(0,12);
- return {categories:knownCategories,products:[product,...related]};
+ const companions=(product.companions||[]).map(companion=>known.get(companion)).filter((item):item is Product=>Boolean(item));
+ return {categories:knownCategories,products:[product,...companions,...related]};
 }
 
 export const loadCategories=()=>view("/api/catalog/categories");

@@ -778,3 +778,11 @@ CREATE TABLE IF NOT EXISTS ui_texts (
   PRIMARY KEY (text_key, language)
 );
 INSERT INTO d1_migrations(name) VALUES('0038_ui_texts.sql');
+
+CREATE TABLE IF NOT EXISTS product_companions (
+  product_id INTEGER NOT NULL,
+  companion_id INTEGER NOT NULL,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (product_id, companion_id)
+);
+INSERT INTO d1_migrations(name) VALUES('0039_product_companions.sql');
