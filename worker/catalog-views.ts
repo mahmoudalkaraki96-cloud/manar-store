@@ -46,10 +46,12 @@ export function collectionView(data:CatalogResponse,name:string):CatalogResponse
  const select=collections[name];return select?pick(data,select(data.products)):null;
 }
 
-/** One product (by id or item number) and the products the page shows as related (same category). */
+/** One product (by id or item number), its companions and the products the page shows as related (same category). */
 export function productView(data:CatalogResponse,key:number):CatalogResponse|null{
  const product=data.products.find(p=>p.id===key)||data.products.find(p=>p.itemNumber===key);if(!product)return null;
- return pick(data,[product,...top(data.products.filter(p=>p.id!==product.id&&p.categoryId===product.categoryId),RELATED)]);
+ // 1.10.5: plus the owner's "ordered together" items, however many there are.
+ const companions=new Set(product.companions||[]);
+ return pick(data,[product,...data.products.filter(p=>companions.has(p.id)),...top(data.products.filter(p=>p.id!==product.id&&p.categoryId===product.categoryId),RELATED)]);
 }
 
 export function itemsView(data:CatalogResponse,ids:number[]):CatalogResponse{

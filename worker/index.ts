@@ -25,6 +25,7 @@ import {persistShippingZones,ShippingZoneError} from "./shipping-zones";
 import {loadStoreLanguages,saveStoreLanguages,translatableCodes,mergeTranslations,applyDocumentLanguage,manifestLanguage,setHtmlLanguage} from "./store-languages";
 import {StoreLanguageError,validateStoreLanguages,enabledLanguages,sourceLanguage,languageTag} from "../shared/store-languages";
 import {loadUiTexts,saveUiTexts} from "./ui-texts";
+import {loadCompanions,saveCompanions} from "./product-companions";
 import {UiTextError,uiTextKeys,defaultUiText,interfaceText} from "../shared/ui-messages";
 import {formatMoney} from "../shared/money";
 import {changeProductCategory,ProductCategoryError} from "./product-category";
@@ -682,6 +683,7 @@ async function readCatalog(env: Env, includeInactive = false) {
     env.DB.prepare("SELECT product_id, keyword FROM product_keywords ORDER BY keyword").all(),
     env.DB.prepare("SELECT id,product_id,label,placeholder,max_length,required,sort_order FROM product_custom_fields ORDER BY sort_order,id").all(),
   ]);
+  const companionsByProduct = await loadCompanions(env.DB);
 
   const categories = (categoryResult.results as Array<Record<string, unknown>>).map((row) => ({
     id: Number(row.id), categoryNumber: Number(row.category_number), parentId: row.parent_id == null ? null : Number(row.parent_id),
@@ -758,7 +760,11 @@ async function readCatalog(env: Env, includeInactive = false) {
       isNew: Boolean(row.is_new), seoTitle: String(row.seo_title || ""), seoDescription: String(row.seo_description || ""), views: Number(row.view_count), orders: Number(row.order_count), rating: Number(row.rating_average_x100) / 100, ratingCount:Number(row.rating_count||0),createdAt:Number(row.created_at||0), variants: productVariants,
     };
   });
-  return { categories, products: includeInactive || showOutOfStock ? products : products.filter((product) => product.inStock) };
+  const listed = includeInactive || showOutOfStock ? products : products.filter((product) => product.inStock);
+  // 1.10.5: companions only point at products this list has (hidden, deleted and, for visitors, sold-out ones drop out).
+  const listedIds = new Set(listed.map((product) => product.id));
+  const withCompanions = listed.map((product) => ({ ...product, companions: (companionsByProduct.get(product.id) || []).filter((companion) => listedIds.has(companion)) }));
+  return { categories, products: withCompanions };
 }
 
 /** /api/catalog/<view>: the slice of the catalog one storefront page needs (see worker/catalog-views.ts). */
@@ -861,6 +867,7 @@ async function saveProduct(request: Request, env: Env, id?: number) {
       }
     }
   }
+  if (body.companions !== undefined) await saveCompanions(env.DB, productId, body.companions, body.companionsBothWays !== false);
   return json({ ok: true, id: productId, itemNumber, savedVariantImages });
 }
 

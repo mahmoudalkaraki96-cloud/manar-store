@@ -20,6 +20,8 @@ import "./floating-actions.css";
 import "./storefront-experience.css";
 // Theme rules: every selector is scoped to html[data-theme="<id>"], so other themes are untouched.
 import "./themes/rooms.css";
+// 1.10.5: tidier buy box and the «يُطلب معه عادةً» strip; after the themes so its layout wins.
+import "./product-buybox.css";
 
 export const metadata:Metadata={
  title:{default:"المتجر",template:"%s | المتجر"},

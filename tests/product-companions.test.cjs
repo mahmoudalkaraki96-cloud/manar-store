@@ -1,0 +1,92 @@
+const {test}=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),os=require("node:os"),path=require("node:path");
+const {stripTypeScriptTypes}=require("node:module"),{DatabaseSync}=require("node:sqlite"),{pathToFileURL}=require("node:url");
+
+// 1.10.5: «يُطلب معه عادةً» — saving, both-ways links, and what the storefront is allowed to show.
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),"companions-"));
+fs.writeFileSync(path.join(dir,"worker.mjs"),stripTypeScriptTypes(fs.readFileSync("worker/product-companions.ts","utf8"),{mode:"transform"}));
+const worker=import(pathToFileURL(path.join(dir,"worker.mjs")).href);
+
+function database({migrated=true}={}){
+ const sql=new DatabaseSync(":memory:");
+ sql.exec("CREATE TABLE products (id INTEGER PRIMARY KEY, deleted_at INTEGER)");
+ for(let id=1;id<=6;id++)sql.prepare("INSERT INTO products(id,deleted_at) VALUES (?,?)").run(id,id===6?1:null);
+ if(migrated)sql.exec(fs.readFileSync("drizzle/0039_product_companions.sql","utf8"));
+ const statement=query=>({query,values:[],bind(...values){this.values=values;return this},async all(){return {results:sql.prepare(query).all(...this.values)}},async run(){return sql.prepare(query).run(...this.values)}});
+ return {sql,prepare:statement,async batch(list){sql.exec("BEGIN");try{for(const s of list)sql.prepare(s.query).run(...s.values);sql.exec("COMMIT")}catch(error){sql.exec("ROLLBACK");throw error}}};
+}
+const listOf=async(db,id)=>(await (await worker).loadCompanions(db)).get(id)||[];
+
+test("the table creates itself on a store that never ran the migration",async()=>{
+ const {loadCompanions}=await worker,db=database({migrated:false});
+ assert.equal((await loadCompanions(db)).size,0);
+ assert.ok(db.sql.prepare("SELECT name FROM sqlite_master WHERE name='product_companions'").get());
+});
+
+test("saves in the owner's order, without duplicates, the product itself or deleted products",async()=>{
+ const {saveCompanions}=await worker,db=database();
+ const saved=await saveCompanions(db,1,[4,"2",4,1,6,99,3,-1,"x"],false);
+ assert.deepEqual(saved,[4,2,3]);
+ assert.deepEqual(await listOf(db,1),[4,2,3]);
+ assert.deepEqual(await listOf(db,4),[],"one way only");
+ await saveCompanions(db,1,[3,4],false);
+ assert.deepEqual(await listOf(db,1),[3,4],"reordered and 2 removed");
+});
+
+test("no limit on how many items a product can have",async()=>{
+ const {saveCompanions}=await worker,db=database();
+ for(let id=7;id<=160;id++)db.sql.prepare("INSERT INTO products(id) VALUES (?)").run(id);
+ const ids=Array.from({length:154},(_,i)=>i+7);
+ assert.equal((await saveCompanions(db,1,ids,true)).length,154);
+ assert.equal((await listOf(db,1)).length,154);
+ assert.deepEqual(await listOf(db,100),[1]);
+});
+
+test("both ways: added items list this product at the end; removed items drop it; others untouched",async()=>{
+ const {saveCompanions}=await worker,db=database();
+ await saveCompanions(db,2,[5],false);
+ await saveCompanions(db,1,[2,3],true);
+ assert.deepEqual(await listOf(db,2),[5,1],"appended after the item's own list");
+ assert.deepEqual(await listOf(db,3),[1]);
+ await saveCompanions(db,1,[3],true);
+ assert.deepEqual(await listOf(db,2),[5],"link removed on the other side");
+ assert.deepEqual(await listOf(db,3),[1],"kept item untouched");
+ await saveCompanions(db,1,[3],true);
+ assert.deepEqual(await listOf(db,3),[1],"saving again adds nothing twice");
+ await saveCompanions(db,1,[],false);
+ assert.deepEqual(await listOf(db,3),[1],"one-way save leaves the other side alone");
+});
+
+test("the storefront offers only available companions without customer text fields",async()=>{
+ const dir2=fs.mkdtempSync(path.join(os.tmpdir(),"companion-strip-"));
+ const types=stripTypeScriptTypes(fs.readFileSync("app/catalog-types.ts","utf8"),{mode:"transform"});
+ const body=fs.readFileSync("app/components/CompanionStrip.tsx","utf8");
+ const offered=body.match(/export function offeredCompanions[\s\S]*?\n}\n/)[0];
+ fs.writeFileSync(path.join(dir2,"types.mjs"),types.replace(/^import[^\n]*\n/gm,""));
+ fs.writeFileSync(path.join(dir2,"strip.mjs"),'import {productAvailable} from "./types.mjs";\n'+stripTypeScriptTypes(offered,{mode:"transform"}));
+ const {offeredCompanions}=await import(pathToFileURL(path.join(dir2,"strip.mjs")).href);
+ const item=(id,extra={})=>({id,active:true,inStock:true,stock:5,variants:[],...extra});
+ const product=item(1,{companions:[2,3,4,5,9,1,6]});
+ const catalog=[product,item(2),item(3,{inStock:false,stock:0}),item(4,{customFields:[{label:"name"}]}),item(5,{variants:[{id:1,stock:0},{id:2,stock:3}]}),item(6,{variants:[{id:3,stock:0}]})];
+ assert.deepEqual(offeredCompanions(product,catalog).map(p=>p.id),[2,5]);
+ assert.deepEqual(offeredCompanions(item(7),catalog),[]);
+});
+
+test("the product view sends companions from any category with the product",async()=>{
+ const dir3=fs.mkdtempSync(path.join(os.tmpdir(),"companion-view-"));
+ const views=stripTypeScriptTypes(fs.readFileSync("worker/catalog-views.ts","utf8"),{mode:"transform"}).replace(/^import[^\n]*\n/m,"const matchesLocale=()=>true;\n");
+ fs.writeFileSync(path.join(dir3,"views.mjs"),views);
+ const {productView}=await import(pathToFileURL(path.join(dir3,"views.mjs")).href);
+ const p=(id,categoryId,companions=[])=>({id,itemNumber:1000+id,categoryId,companions});
+ const data={categories:[],products:[p(1,10,[30,20]),p(2,10),p(20,20),p(30,30),p(40,40)]};
+ assert.deepEqual(productView(data,1).products.map(x=>x.id),[1,2,20,30]);
+});
+
+test("migration, baseline and the self-created table agree",()=>{
+ const migration=fs.readFileSync("drizzle/0039_product_companions.sql","utf8").replace(/\s+/g," ").trim();
+ const baseline=fs.readFileSync("db/store-baseline.sql","utf8").replace(/\r/g,"");
+ assert.ok(baseline.replace(/\s+/g," ").includes(migration));
+ assert.ok(baseline.includes("INSERT INTO d1_migrations(name) VALUES('0039_product_companions.sql');"));
+ const schema=fs.readFileSync("worker/product-companions.ts","utf8").match(/const SCHEMA="([^"]+)"/)[1];
+ const norm=s=>s.replace(/\s+/g," ").replace(/ ?([(),]) ?/g,"$1").replace(/;$/,"").trim();
+ assert.equal(norm(schema),norm(migration));
+});
