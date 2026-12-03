@@ -2810,6 +2810,10 @@
 - rooms.css, phone only (max-width:859px): .details becomes a wrapping row — category, then price with the favourite button beside it; quantity label hidden and the input matches the 52px add button; productSectionDivider hidden (the description card has its own heading); smaller margins/padding on gallery, divider lines, variants, share row, description, reviews, policies and related products; related heading on one line.
 - Verified by injecting the CSS on live Rokon (375px): page 2848px → 2517px.
 
+## 2026-12-03 (Asia/Hebron) — ADMIN-SESSION / candidate 1.10.7
+- Owner: longer admin sessions, and the main email should log in on every store. worker/admin-security.ts ADMIN_SESSION_MAX_AGE = 30 days (was 8 h); used for the cookie Max-Age and admin_sessions.expires_at.
+- Cause of the email issue: admin_users id 1 (owner, main email) on rokon and red-rose had password_hash NULL (created by bootstrapOwner via Cloudflare Access); only manar had a password. With the owner's approval, copied manar's scrypt hash + salt to those two rows (UPDATE … WHERE password_hash IS NULL; 1 row each). Passwords stay per store afterwards: a change on one store does not sync.
+
 ## 2026-12-03 (Asia/Hebron) — ORDER-PAGE / candidate 1.10.6
 - Owner asked for a per-order page like tammouni-home.com/ordertrack?key=…; approved the plan with the defaults (phone partly hidden, five steps, link in admin WhatsApp).
 - worker/order-page.ts: order_tracking_keys(order_id PK, tracking_key UNIQUE, created_at), created lazily (per-DB promise); key = 18 random bytes base64url. createOrder inserts the key in the same batch and returns trackingKey. GET /api/orders/view/<key> (120/10 min per IP) returns the order with maskPhone, items (variant image first), extra fees; deleted orders and unknown keys are 404. GET /api/admin/orders backfills missing keys (batches of 50) and adds trackingUrl from profile.publicOrigin (set on all three stores).
