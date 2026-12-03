@@ -26,6 +26,7 @@ import {loadStoreLanguages,saveStoreLanguages,translatableCodes,mergeTranslation
 import {StoreLanguageError,validateStoreLanguages,enabledLanguages,sourceLanguage,languageTag} from "../shared/store-languages";
 import {loadUiTexts,saveUiTexts} from "./ui-texts";
 import {loadCompanions,saveCompanions} from "./product-companions";
+import {ensureTrackingSchema,newTrackingKey,readOrderPage,trackingKeys} from "./order-page";
 import {UiTextError,uiTextKeys,defaultUiText,interfaceText} from "../shared/ui-messages";
 import {formatMoney} from "../shared/money";
 import {changeProductCategory,ProductCategoryError} from "./product-category";
@@ -616,9 +617,13 @@ async function createOrder(request:Request,env:Env,ctx:ExecutionContext){
   const total=quote.discountedSubtotalAgorot+shipping;
   const now=Date.now(),number=Number((await env.DB.prepare("SELECT COALESCE(MAX(order_number),1000)+1 AS next FROM orders").first<{next:number}>())?.next||1001);
   const orderIdQuery="(SELECT id FROM orders WHERE order_number=?)";
+  // 1.10.6: the private link for the customer's order page.
+  await ensureTrackingSchema(env.DB);
+  const trackingKey=newTrackingKey();
   const statements=[
     env.DB.prepare("INSERT INTO orders (order_number,status,customer_name,phone,address,city,subtotal_agorot,shipping_agorot,discount_agorot,total_agorot,payment_method,payment_status,notes,created_at,updated_at,customer_account_id,accepted_policy_version,policy_accepted_at) VALUES (?,'new',?,?,?,?,?,?,?,?,'cash_on_delivery','pending',?,?,?,?,?,?)").bind(number,name,phone,address,city,subtotal,shipping,discount,total,notes,now,now,account?.id||null,acceptedPolicyVersion,now),
     env.DB.prepare(`INSERT INTO order_inventory_policies(order_id,tracking_enabled) VALUES (${orderIdQuery},?)`).bind(number,inventoryEnabled?1:0),
+    env.DB.prepare(`INSERT INTO order_tracking_keys(order_id,tracking_key,created_at) VALUES (${orderIdQuery},?,?)`).bind(number,trackingKey,now),
     ...lines.map(line=>env.DB.prepare(`INSERT INTO order_items (order_id,product_id,variant_id,item_number,product_name,variant_label,customization_json,quantity,unit_price_agorot,line_total_agorot) VALUES (${orderIdQuery},?,?,?,?,?,?,?,?,?)`).bind(number,line.productId,line.variantId,line.itemNumber,line.name,line.variantLabel,JSON.stringify(line.customizations),line.qty,line.unit,line.total)),
   ];
   if(quote.couponId)statements.push(env.DB.prepare("INSERT INTO discount_redemptions(order_number,rule_id,discount_agorot,order_total_agorot) VALUES(?,?,?,?)").bind(number,quote.couponId,quote.couponAgorot,total));
@@ -630,7 +635,7 @@ async function createOrder(request:Request,env:Env,ctx:ExecutionContext){
   }
   const orderId=Number(results[0].meta.last_row_id);
   ctx.waitUntil(notifyNewOrder(env,orderId,number,new URL(request.url).origin,account?.id||null,body.pushDeviceId,body.pushDeviceToken).catch(()=>console.error("new_order_push_failed")));
-  return json({ok:true,orderNumber:number,subtotal:subtotal/100,discount:discount/100,shipping:shipping/100,total:total/100});
+  return json({ok:true,orderNumber:number,trackingKey,subtotal:subtotal/100,discount:discount/100,shipping:shipping/100,total:total/100});
 }
 
 async function readOrders(env:Env){
@@ -1038,6 +1043,8 @@ async function storefrontHead(env:Env,url:URL):Promise<{head:string;theme:ThemeS
   const safeJson=JSON.stringify(jsonLd).replace(/</g,"\\u003c");
   // A preview link must never be indexed as the store's page.
   if(preview)robots="noindex,nofollow";
+  // 1.10.6: an order page is private; its key never goes into the page head.
+  if(url.pathname.startsWith("/order/")){robots="noindex,nofollow";canonicalUrl=url.origin+"/track-order";title=storeName;jsonLd={"@context":"https://schema.org","@type":"WebPage",name:storeName}}
   const head=themeFontLink(theme.id)+'<style id="storefront-initial-theme">'+storeThemeCss({primaryColor:settings?.primary_color,secondaryColor:settings?.secondary_color,backgroundColor:settings?.background_color,theme})+'</style><title>'+htmlEscape(title)+'</title><meta name="description" content="'+htmlEscape(description)+'"><meta name="robots" content="'+robots+'"><link rel="icon" href="'+htmlEscape(favicon)+'"><link rel="apple-touch-icon" href="'+htmlEscape(favicon)+'"><meta property="og:site_name" content="'+htmlEscape(storeName)+'"><link rel="canonical" href="'+htmlEscape(canonicalUrl)+'"><meta property="og:title" content="'+htmlEscape(title)+'"><meta property="og:description" content="'+htmlEscape(description)+'"><meta property="og:type" content="'+type+'"><meta property="og:url" content="'+htmlEscape(canonicalUrl)+'"><meta property="og:image" content="'+htmlEscape(image)+'"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'+htmlEscape(title)+'"><meta name="twitter:description" content="'+htmlEscape(description)+'"><meta name="twitter:image" content="'+htmlEscape(image)+'"><script type="application/ld+json">'+safeJson+'</script>';
   return {head,theme,preview:Boolean(preview)};
 }
@@ -1128,6 +1135,15 @@ async function api(request: Request, env: Env, url: URL,ctx:ExecutionContext): P
    try{await env.DB.prepare("INSERT INTO product_reviews(product_id,account_id,rating,body,photos_json,created_at) VALUES(?,?,?,?,?,?)").bind(productId,account.id,input.rating,input.body,JSON.stringify(photos),Date.now()).run()}catch(error){await Promise.all(photos.map(path=>env.MEDIA.delete(path.slice(7))));throw error}
    return json({ok:true,message:"تم إرسال مراجعتك للموافقة عليها"});
   }catch(error){if(error instanceof ReviewError)return json({error:error.message},{status:error.status});throw error}
+ }
+ // 1.10.6: the customer's order page data, only by its private key.
+ const orderPageMatch=url.pathname.match(/^\/api\/orders\/view\/([A-Za-z0-9_-]{1,64})$/);
+ if(request.method==="GET"&&orderPageMatch){
+  const privateHeaders={"cache-control":"no-store","referrer-policy":"no-referrer","x-robots-tag":"noindex, nofollow, noarchive"};
+  const ip=request.headers.get("cf-connecting-ip")||"unknown";
+  if(!await customerRateLimit(env,"order-page-ip:"+await sha256(ip),120,600000))return json({error:"rate_limited"},{status:429,headers:privateHeaders});
+  const order=await readOrderPage(env.DB,orderPageMatch[1]);
+  return order?json({order},{headers:privateHeaders}):json({error:"not_found"},{status:404,headers:privateHeaders});
  }
  if(request.method==="POST"&&url.pathname==="/api/orders/track"){
   const body=await parseJson(request),phone=trackingPhone(body.phone);
@@ -1279,7 +1295,12 @@ async function api(request: Request, env: Env, url: URL,ctx:ExecutionContext): P
   const body=await parseJson(request);if(body.ledgerCustomerId!=null)await ensureCustomerAuthSchema(env);
   try{return json(await createManualOrder(env.DB,body,(await readStoreProfile(env.DB)).inventoryEnabled))}catch(error){if(error instanceof ManualOrderError)return json({error:error.message},{status:error.status});throw error}
  }
- if (request.method === "GET" && url.pathname === "/api/admin/orders") return json({orders:await readOrders(env)});
+ if (request.method === "GET" && url.pathname === "/api/admin/orders") {
+  // 1.10.6: each order carries its customer page link (old orders get their key here the first time).
+  const [orders,keys,profile]=await Promise.all([readOrders(env),trackingKeys(env.DB),readStoreProfile(env.DB)]);
+  const origin=profile.publicOrigin||url.origin;
+  return json({orders:orders.map(order=>({...order,trackingUrl:keys.has(order.id)?origin+"/order/"+keys.get(order.id):""}))});
+ }
   if(request.method==='GET'&&url.pathname==='/api/admin/orders/customers'){const customers=await env.DB.prepare('SELECT id,name,phone,city,address FROM admin_customers ORDER BY name,id').all();return json({customers:customers.results});}
   // 1.10.0: payment method chosen by the store for each order.
   const paymentMatch=url.pathname.match(/^\/api\/admin\/orders\/(\d+)\/payment$/);
@@ -1596,11 +1617,14 @@ const worker = {
     const appResponse=await handler.fetch(request, env, ctx);
     const headers=securityHeaders(new Headers(appResponse.headers));
     if(env.APP_SURFACE==="admin"){headers.set("x-robots-tag","noindex, nofollow, noarchive");headers.set("cache-control","no-store");}
+    // 1.10.6: an order page is private: never indexed, cached, or passed on in the Referer header.
+    const privateOrderPage=env.APP_SURFACE==="storefront"&&url.pathname.startsWith("/order/");
+    if(privateOrderPage){headers.set("x-robots-tag","noindex, nofollow, noarchive");headers.set("cache-control","no-store");headers.set("referrer-policy","no-referrer");}
     if(request.method==="GET"&&headers.get("content-type")?.includes("text/html")){
       const html=await appResponse.text();
       const storefront=env.APP_SURFACE==="storefront"?await storefrontHead(env,url):null;
       const head=storefront
-        ?storefront.head+(await readTrackingHead(env,url))
+        ?storefront.head+(privateOrderPage?"":await readTrackingHead(env,url))
         :'<title>لوحة إدارة المتجر</title><meta name="description" content="لوحة إدارة المتجر"><meta name="robots" content="noindex,nofollow">';
       headers.delete("content-length");headers.delete("content-encoding");
       const seoData=env.APP_SURFACE==="storefront"?'<script id="storefront-seo" type="application/json">'+JSON.stringify({path:url.pathname,head}).replace(/</g,"\\u003c")+'</script>':"";

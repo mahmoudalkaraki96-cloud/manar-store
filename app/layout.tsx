@@ -22,6 +22,7 @@ import "./storefront-experience.css";
 import "./themes/rooms.css";
 // 1.10.5: tidier buy box and the «يُطلب معه عادةً» strip; after the themes so its layout wins.
 import "./product-buybox.css";
+import "./order-page.css";
 
 export const metadata:Metadata={
  title:{default:"المتجر",template:"%s | المتجر"},

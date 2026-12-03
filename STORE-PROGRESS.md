@@ -2810,6 +2810,12 @@
 - rooms.css, phone only (max-width:859px): .details becomes a wrapping row — category, then price with the favourite button beside it; quantity label hidden and the input matches the 52px add button; productSectionDivider hidden (the description card has its own heading); smaller margins/padding on gallery, divider lines, variants, share row, description, reviews, policies and related products; related heading on one line.
 - Verified by injecting the CSS on live Rokon (375px): page 2848px → 2517px.
 
+## 2026-12-03 (Asia/Hebron) — ORDER-PAGE / candidate 1.10.6
+- Owner asked for a per-order page like tammouni-home.com/ordertrack?key=…; approved the plan with the defaults (phone partly hidden, five steps, link in admin WhatsApp).
+- worker/order-page.ts: order_tracking_keys(order_id PK, tracking_key UNIQUE, created_at), created lazily (per-DB promise); key = 18 random bytes base64url. createOrder inserts the key in the same batch and returns trackingKey. GET /api/orders/view/<key> (120/10 min per IP) returns the order with maskPhone, items (variant image first), extra fees; deleted orders and unknown keys are 404. GET /api/admin/orders backfills missing keys (batches of 50) and adds trackingUrl from profile.publicOrigin (set on all three stores).
+- Privacy: /order/* pages get noindex + no-store + referrer no-referrer, no readTrackingHead (GA/Meta), canonical /track-order; app/analytics.ts records route /order and skips the pixel PageView there.
+- app/order/[key]/page.tsx polls every 60s while visible; app/order-links.ts keeps the last 20 links in localStorage, listed on /track-order.
+
 ## 2026-12-03 (Asia/Hebron) — COMPANIONS / candidate 1.10.5
 - Owner asked for "ordered together" items per product, no limit, chosen on the product screen; approved the v3 mock (strip inside the buy box after WhatsApp, albazar-style select + total + one add button) and a tidier buy box.
 - worker/product-companions.ts: product_companions(product_id, companion_id, sort_order), created lazily like ui_texts; drizzle/0039 + baseline entry. saveProduct saves body.companions only when sent; ids filtered to non-deleted products via json_each (no bind limit); companionsBothWays (default true) appends the reverse link for newly added items and removes it for removed ones.

@@ -786,3 +786,10 @@ CREATE TABLE IF NOT EXISTS product_companions (
   PRIMARY KEY (product_id, companion_id)
 );
 INSERT INTO d1_migrations(name) VALUES('0039_product_companions.sql');
+
+CREATE TABLE IF NOT EXISTS order_tracking_keys (
+  order_id INTEGER PRIMARY KEY,
+  tracking_key TEXT NOT NULL UNIQUE,
+  created_at INTEGER NOT NULL
+);
+INSERT INTO d1_migrations(name) VALUES('0040_order_tracking_keys.sql');
