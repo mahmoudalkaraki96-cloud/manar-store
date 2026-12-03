@@ -60,7 +60,7 @@ test("the storefront offers only available companions without customer text fiel
  const dir2=fs.mkdtempSync(path.join(os.tmpdir(),"companion-strip-"));
  const types=stripTypeScriptTypes(fs.readFileSync("app/catalog-types.ts","utf8"),{mode:"transform"});
  const body=fs.readFileSync("app/components/CompanionStrip.tsx","utf8");
- const offered=body.match(/export function offeredCompanions[\s\S]*?\n}\n/)[0];
+ const offered=body.match(/export function offeredCompanions[\s\S]*?\r?\n}\r?\n/)[0];
  fs.writeFileSync(path.join(dir2,"types.mjs"),types.replace(/^import[^\n]*\n/gm,""));
  fs.writeFileSync(path.join(dir2,"strip.mjs"),'import {productAvailable} from "./types.mjs";\n'+stripTypeScriptTypes(offered,{mode:"transform"}));
  const {offeredCompanions}=await import(pathToFileURL(path.join(dir2,"strip.mjs")).href);
