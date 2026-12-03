@@ -660,7 +660,7 @@ async function updateOrder(request:Request,env:Env,id:number,ctx:ExecutionContex
   const result=await saveOrderEdit(env.DB,id,await parseJson(request));
   if(result.previousStatus!==result.status)ctx.waitUntil(notifyOrderStatus(env,id,result.status).catch(()=>console.error("order_status_push_failed")));
   return json({ok:true});
- }catch(error){if(error instanceof OrderEditError)return json({error:error.message},{status:error.status});throw error}
+ }catch(error){if(error instanceof OrderEditError)return json({...error.details,error:error.message},{status:error.status});throw error}
 }
 
 function readTranslations(value: unknown) {

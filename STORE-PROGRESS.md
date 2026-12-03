@@ -2810,6 +2810,12 @@
 - rooms.css, phone only (max-width:859px): .details becomes a wrapping row — category, then price with the favourite button beside it; quantity label hidden and the input matches the 52px add button; productSectionDivider hidden (the description card has its own heading); smaller margins/padding on gallery, divider lines, variants, share row, description, reviews, policies and related products; related heading on one line.
 - Verified by injecting the CSS on live Rokon (375px): page 2848px → 2517px.
 
+## 2026-12-03 (Asia/Hebron) — ORDER-STOCK-SHORTAGE / candidate 1.10.8
+- Owner reported order status changes not saving ("تغيّر الطلب أو المخزون أثناء الحفظ"). Cause: Rokon (inventory on) order 2 has product 1112 at stock 0, so the stock guard rolled back the batch with a misleading message.
+- worker/order-edit.ts checks positive stock deltas before the batch and throws 409 {code:"stock_shortage",shortages:[{name,available,needed}]} naming each item (variant label in brackets). body.allowShortage=true skips that guard and uses MAX(0,stock-qty).
+- OrderEditError carries details; the route spreads them into the JSON. OrdersPanel putOrder() confirms and retries with allowShortage for detail save, quick status and bulk status.
+- Tests: two new cases in tests/order-edit.test.cjs; all 293 cjs tests pass.
+
 ## 2026-12-03 (Asia/Hebron) — ADMIN-SESSION / candidate 1.10.7
 - Owner: longer admin sessions, and the main email should log in on every store. worker/admin-security.ts ADMIN_SESSION_MAX_AGE = 30 days (was 8 h); used for the cookie Max-Age and admin_sessions.expires_at.
 - Cause of the email issue: admin_users id 1 (owner, main email) on rokon and red-rose had password_hash NULL (created by bootstrapOwner via Cloudflare Access); only manar had a password. With the owner's approval, copied manar's scrypt hash + salt to those two rows (UPDATE … WHERE password_hash IS NULL; 1 row each). Passwords stay per store afterwards: a change on one store does not sync.
