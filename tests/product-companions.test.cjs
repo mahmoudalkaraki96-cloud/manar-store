@@ -62,7 +62,7 @@ test("the storefront offers only available companions without customer text fiel
  const body=fs.readFileSync("app/components/CompanionStrip.tsx","utf8");
  const offered=body.match(/export function offeredCompanions[\s\S]*?\r?\n}\r?\n/)[0];
  fs.writeFileSync(path.join(dir2,"types.mjs"),types.replace(/^import[^\n]*\n/gm,""));
- fs.writeFileSync(path.join(dir2,"strip.mjs"),'import {productAvailable} from "./types.mjs";\n'+stripTypeScriptTypes(offered,{mode:"transform"}));
+ fs.writeFileSync(path.join(dir2,"strip.mjs"),'import {productAvailable,companionGroup} from "./types.mjs";\n'+stripTypeScriptTypes(offered,{mode:"transform"}));
  const {offeredCompanions}=await import(pathToFileURL(path.join(dir2,"strip.mjs")).href);
  const item=(id,extra={})=>({id,active:true,inStock:true,stock:5,variants:[],...extra});
  const product=item(1,{companions:[2,3,4,5,9,1,6]});
@@ -73,7 +73,8 @@ test("the storefront offers only available companions without customer text fiel
 
 test("the product view sends companions from any category with the product",async()=>{
  const dir3=fs.mkdtempSync(path.join(os.tmpdir(),"companion-view-"));
- const views=stripTypeScriptTypes(fs.readFileSync("worker/catalog-views.ts","utf8"),{mode:"transform"}).replace(/^import[^\n]*\n/m,"const matchesLocale=()=>true;\n");
+ fs.writeFileSync(path.join(dir3,"types.mjs"),stripTypeScriptTypes(fs.readFileSync("app/catalog-types.ts","utf8"),{mode:"transform"}).replace(/^import[^\n]*\n/gm,""));
+ const views=stripTypeScriptTypes(fs.readFileSync("worker/catalog-views.ts","utf8"),{mode:"transform"}).replace(/^import[^\n]*\n/m,'import {companionGroup} from "./types.mjs";\nconst matchesLocale=()=>true;\n');
  fs.writeFileSync(path.join(dir3,"views.mjs"),views);
  const {productView}=await import(pathToFileURL(path.join(dir3,"views.mjs")).href);
  const p=(id,categoryId,companions=[])=>({id,itemNumber:1000+id,categoryId,companions});
@@ -113,4 +114,34 @@ test("1.10.9: new title, picture and name open the product page, selection has i
  assert.equal((body.match(/onClick=\{\(\)=>toggle\(item\)\}/g)||[]).length,2,"✓ circle and the pick pill");
  assert.match(body,/addEventListener\("wheel",wheel,\{passive:false\}\)/);
  for(const key of ["open","pick","picked","scroll_left","scroll_right"])assert.match(texts,new RegExp(`"companions\.${key}": \{AR: "[^"]+", EN: "[^"]+", HE: "[^"]+"\}`));
+});
+
+test("1.10.10: any linked item shows its whole group, own list first, then the hub's order",async()=>{
+ const types=stripTypeScriptTypes(fs.readFileSync("app/catalog-types.ts","utf8"),{mode:"transform"});
+ const dir5=fs.mkdtempSync(path.join(os.tmpdir(),"companion-group-"));
+ fs.writeFileSync(path.join(dir5,"types.mjs"),types.replace(/^import[^\n]*\n/gm,""));
+ const {companionGroup}=await import(pathToFileURL(path.join(dir5,"types.mjs")).href);
+ const p=(id,companions=[])=>({id,companions});
+ const hub=[p(1,[2,3,4,5]),p(2,[1]),p(3,[1]),p(4,[1,9]),p(5),p(9),p(20,[21]),p(21)];
+ assert.deepEqual(companionGroup(1,hub),[2,3,4,5,9],"hub: own list, then what its items add");
+ assert.deepEqual(companionGroup(3,hub),[1,2,4,5,9],"a member shows every other member");
+ assert.deepEqual(companionGroup(5,hub),[1,2,3,4,9],"one-way link still joins the group");
+ assert.deepEqual(companionGroup(20,hub),[21],"other groups stay apart");
+ assert.deepEqual(companionGroup(30,hub),[]);
+ assert.deepEqual(companionGroup(1,[p(1,[1,2,77]),p(2,[1])]),[2],"self and unknown ids ignored");
+});
+
+test("1.10.10: product page data and the admin picker use the group",async()=>{
+ const dir6=fs.mkdtempSync(path.join(os.tmpdir(),"companion-view2-"));
+ const types=stripTypeScriptTypes(fs.readFileSync("app/catalog-types.ts","utf8"),{mode:"transform"}).replace(/^import[^\n]*\n/gm,"");
+ fs.writeFileSync(path.join(dir6,"types.mjs"),types);
+ const views=stripTypeScriptTypes(fs.readFileSync("worker/catalog-views.ts","utf8"),{mode:"transform"}).replace(/^import[^\n]*\n/m,'import {companionGroup} from "./types.mjs";\nconst matchesLocale=()=>true;\n');
+ fs.writeFileSync(path.join(dir6,"views.mjs"),views);
+ const {productView}=await import(pathToFileURL(path.join(dir6,"views.mjs")).href);
+ const p=(id,categoryId,companions=[])=>({id,itemNumber:1000+id,categoryId,companions});
+ const data={categories:[],products:[p(1,10,[20,30]),p(20,20,[1]),p(30,30,[1]),p(40,40)]};
+ assert.deepEqual(productView(data,20).products.map(x=>x.id).sort((a,b)=>a-b),[1,20,30]);
+ const picker=fs.readFileSync("app/admin/CompanionPicker.tsx","utf8");
+ assert.match(picker,/companionGroup\(productId,/);
+ assert.match(picker,/ضمن مجموعة فيها \{groupSize\+1\} صنف/);
 });

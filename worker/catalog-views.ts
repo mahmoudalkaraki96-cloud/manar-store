@@ -1,6 +1,6 @@
 // Page-sized slices of the catalog (1.8.6). Every view keeps the {categories, products} shape of /api/catalog,
 // with only the products that page shows, so the storefront's existing filtering and sorting stay unchanged.
-import {matchesLocale,type CatalogResponse,type Category,type Product} from "../app/catalog-types";
+import {companionGroup,matchesLocale,type CatalogResponse,type Category,type Product} from "../app/catalog-types";
 
 export const CATALOG_VIEW_NAMES=["categories","home","category","collection","product","items","search"] as const;
 const MAX_IDS=200,MAX_SEARCH=60,RELATED=12;
@@ -49,8 +49,8 @@ export function collectionView(data:CatalogResponse,name:string):CatalogResponse
 /** One product (by id or item number), its companions and the products the page shows as related (same category). */
 export function productView(data:CatalogResponse,key:number):CatalogResponse|null{
  const product=data.products.find(p=>p.id===key)||data.products.find(p=>p.itemNumber===key);if(!product)return null;
- // 1.10.5: plus the owner's "ordered together" items, however many there are.
- const companions=new Set(product.companions||[]);
+ // 1.10.5: plus the owner's "ordered together" items, however many there are; 1.10.10: the whole linked group.
+ const companions=new Set(companionGroup(product.id,data.products));
  return pick(data,[product,...data.products.filter(p=>companions.has(p.id)),...top(data.products.filter(p=>p.id!==product.id&&p.categoryId===product.categoryId),RELATED)]);
 }
 

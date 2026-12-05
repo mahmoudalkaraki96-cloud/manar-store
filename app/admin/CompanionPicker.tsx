@@ -1,6 +1,6 @@
 "use client";
 import {useMemo,useState} from "react";
-import {matches,type Product} from "../catalog-types";
+import {companionGroup,matches,type Product} from "../catalog-types";
 import AdminThumb from "./AdminThumb";
 
 // 1.10.5: "يُطلب معه عادةً" on the product screen. The owner searches by name or item number, adds as many
@@ -18,6 +18,8 @@ export default function CompanionPicker({products,productId,value,onChange,bothW
  const add=(id:number)=>{onChange([...value,id]);setQuery("")};
  const remove=(id:number)=>onChange(value.filter(item=>item!==id));
  const move=(from:number,to:number)=>{if(to<0||to>=chosen.length||from===to)return;const ids=chosen.map(item=>item.id);const [item]=ids.splice(from,1);ids.splice(to,0,item);onChange(ids)};
+ // 1.10.10: the shop shows the whole linked group, so tell the owner how big it is with the current (unsaved) list.
+ const groupSize=useMemo(()=>companionGroup(productId,[...products.filter(item=>item.id!==productId),{id:productId,companions:value}]).length,[products,productId,value]);
  const note=(item:Product)=>!item.active?"مخفي — ما رح يظهر بالمتجر":!item.inStock?"خلصان — ما رح يظهر لحد ما يرجع":item.customFields?.length?"فيه حقول تخصيص — ما بنضاف من الشريط":"";
  return <section className="editorCard companionPicker">
   <div className="editorCardHead"><h3>يمكن شراؤه معاً</h3><small>{chosen.length?`${chosen.length} صنف`:"اختياري"}</small></div>
@@ -27,6 +29,7 @@ export default function CompanionPicker({products,productId,value,onChange,bothW
    {results.length>0&&<div className="companionResults" role="listbox">{results.map(item=><button type="button" role="option" aria-selected={false} key={item.id} onClick={()=>add(item.id)}><AdminThumb src={item.image||item.images?.[0]} width={96}/><span><b>{item.name}</b><small>#{item.itemNumber} · {item.price} ₪{note(item)?" · "+note(item):""}</small></span><i>＋</i></button>)}</div>}
    {query.trim()&&results.length===0&&<div className="companionResults empty">ما في أصناف بهالاسم أو الرقم</div>}
   </div>
+  {groupSize>chosen.length&&<p className="companionGroupNote">هالصنف ضمن مجموعة فيها {groupSize+1} صنف، وكل صنف منهم بيعرض باقي المجموعة بالمتجر. لتطليع صنف من المجموعة شيله من الصنف اللي رابطه.</p>}
   {chosen.length>0&&<ol className="companionList">{chosen.map((item,index)=><li key={item.id} draggable onDragStart={()=>setDragged(index)} onDragEnd={()=>setDragged(null)} onDragOver={event=>event.preventDefault()} onDrop={event=>{event.preventDefault();if(dragged!=null)move(dragged,index);setDragged(null)}} className={dragged===index?"dragging":""}>
    <span className="companionHandle" aria-hidden>⋮⋮</span>
    <AdminThumb src={item.image||item.images?.[0]} width={96}/>

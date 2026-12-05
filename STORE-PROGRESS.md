@@ -2810,6 +2810,11 @@
 - rooms.css, phone only (max-width:859px): .details becomes a wrapping row — category, then price with the favourite button beside it; quantity label hidden and the input matches the 52px add button; productSectionDivider hidden (the description card has its own heading); smaller margins/padding on gallery, divider lines, variants, share row, description, reviews, policies and related products; related heading on one line.
 - Verified by injecting the CSS on live Rokon (375px): page 2848px → 2517px.
 
+## 2026-12-05 (Asia/Hebron) — COMPANION-GROUPS / candidate 1.10.10
+- Owner wants linked items to act as a group: opening any member shows all the other members, not only the hub (Rokon 4149 has 24 links; members linked back only to 4149).
+- companionGroup(productId, products) in app/catalog-types.ts: BFS over own + reverse links, own list first. Used by productView (worker/catalog-views.ts) and offeredCompanions (CompanionStrip). Saved links unchanged.
+- Admin CompanionPicker shows the group size note computed with the unsaved list. Tests: two new cases, two older ones updated for the new import; 297 cjs tests pass.
+
 ## 2026-12-05 (Asia/Hebron) — COMPANIONS-UX / candidate 1.10.9
 - Owner asked: rename the section to «يمكن شراؤه معاً», fix desktop scrolling (hidden scrollbar + vertical wheel meant hidden cards were unreachable), and let shoppers open the item's page.
 - CompanionStrip: cards are divs; picture+name are a Link to /product/<id>; ✓ circle and a «+ اختر» pill toggle selection. scrollEdges() decides arrow visibility for RTL/LTR; non-passive wheel listener moves the row only while it can; mouse drag scrolls and suppresses the click.

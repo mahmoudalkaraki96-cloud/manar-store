@@ -132,6 +132,22 @@ export const refreshCatalog = () => catalogCache.refreshLoaded();
 export const catalogIsStale = () => catalogCache.isStale();
 
 export function stockLimit(product:Product|undefined,variant?:Variant):number{return product?.inventoryEnabled===false?99:Math.max(0,Number(variant?.stock??product?.stock)||0)}
+/** 1.10.10: linked items form one group. Every item reachable through «يمكن شراؤه معاً» links (either direction,
+ * directly or through another item) belongs to the group; the item's own list comes first, then the rest in the
+ * order their linking items list them. The saved links are not changed. */
+export function companionGroup(productId:number,products:Pick<Product,"id"|"companions">[]):number[]{
+ const known=new Set(products.map(item=>item.id)),own=new Map<number,number[]>(),back=new Map<number,number[]>();
+ for(const item of products){
+  const list=(item.companions||[]).filter(id=>id!==item.id&&known.has(id));own.set(item.id,list);
+  for(const id of list){const from=back.get(id);if(from)from.push(item.id);else back.set(id,[item.id])}
+ }
+ const seen=new Set([productId]),order:number[]=[],queue=[productId];
+ for(let i=0;i<queue.length;i++){
+  const id=queue[i];
+  for(const next of [...(own.get(id)||[]),...(back.get(id)||[])])if(!seen.has(next)){seen.add(next);order.push(next);queue.push(next)}
+ }
+ return order;
+}
 export function productAvailable(product:Product,variant?:Variant):boolean{return product.inventoryEnabled===false||(variant?variant.stock>0:product.variants?.length?product.variants.some(item=>item.stock>0):product.inStock)}
 
 /** Translated text for `language`, or "" so callers fall back to the base (source-language) field. */
