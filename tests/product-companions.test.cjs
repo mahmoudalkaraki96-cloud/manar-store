@@ -90,3 +90,27 @@ test("migration, baseline and the self-created table agree",()=>{
  const norm=s=>s.replace(/\s+/g," ").replace(/ ?([(),]) ?/g,"$1").replace(/;$/,"").trim();
  assert.equal(norm(schema),norm(migration));
 });
+
+test("1.10.9: arrows show only on sides with hidden cards, in both directions",async()=>{
+ const body=fs.readFileSync("app/components/CompanionStrip.tsx","utf8");
+ const fn=body.match(/export function scrollEdges[\s\S]*?\r?\n}\r?\n/)[0];
+ const dir4=fs.mkdtempSync(path.join(os.tmpdir(),"companion-edges-"));
+ fs.writeFileSync(path.join(dir4,"edges.mjs"),stripTypeScriptTypes(fn,{mode:"transform"}));
+ const {scrollEdges}=await import(pathToFileURL(path.join(dir4,"edges.mjs")).href);
+ assert.deepEqual(scrollEdges(0,300,300,true),{left:false,right:false},"nothing hidden");
+ assert.deepEqual(scrollEdges(0,600,300,true),{left:true,right:false},"RTL start: more cards to the left");
+ assert.deepEqual(scrollEdges(-150,600,300,true),{left:true,right:true});
+ assert.deepEqual(scrollEdges(-300,600,300,true),{left:false,right:true},"RTL end");
+ assert.deepEqual(scrollEdges(0,600,300,false),{left:false,right:true},"LTR start");
+ assert.deepEqual(scrollEdges(300,600,300,false),{left:true,right:false},"LTR end");
+});
+
+test("1.10.9: new title, picture and name open the product page, selection has its own buttons",()=>{
+ const body=fs.readFileSync("app/components/CompanionStrip.tsx","utf8"),texts=fs.readFileSync("shared/ui-message-defaults.ts","utf8");
+ assert.match(texts,/"companions\.title": \{AR: "يمكن شراؤه معاً"/);
+ assert.match(fs.readFileSync("app/admin/CompanionPicker.tsx","utf8"),/<h3>يمكن شراؤه معاً<\/h3>/);
+ assert.match(body,/<Link className="companionLink" href=\{`\/product\/\$\{item\.id\}`\}/);
+ assert.equal((body.match(/onClick=\{\(\)=>toggle\(item\)\}/g)||[]).length,2,"✓ circle and the pick pill");
+ assert.match(body,/addEventListener\("wheel",wheel,\{passive:false\}\)/);
+ for(const key of ["open","pick","picked","scroll_left","scroll_right"])assert.match(texts,new RegExp(`"companions\.${key}": \{AR: "[^"]+", EN: "[^"]+", HE: "[^"]+"\}`));
+});

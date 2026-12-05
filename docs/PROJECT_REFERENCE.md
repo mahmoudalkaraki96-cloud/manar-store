@@ -71,7 +71,7 @@
 - الزوار والمشاهدات.
 - الموردون والمشتريات.
 - صفحة الطلب الخاصة: جدول order_tracking_keys (1.10.6) من worker/order-page.ts، الصفحة app/order/[key]/page.tsx، والرابط بالإدارة من profile.publicOrigin.
-- «يُطلب معه عادةً»: جدول product_companions (1.10.5) بيعمل حاله تلقائيًا من worker/product-companions.ts؛ الحفظ من شاشة الصنف، والعرض داخل صندوق الشراء (app/components/CompanionStrip.tsx).
+- «يمكن شراؤه معاً» (كان «يُطلب معه عادةً»، الاسم تغيّر بـ1.10.9؛ الصورة والاسم بيفتحوا صفحة الصنف، والاختيار من ✓ و«+ اختر»، وعلى الكمبيوتر أسهم وعجلة وسحب): جدول product_companions (1.10.5) بيعمل حاله تلقائيًا من worker/product-companions.ts؛ الحفظ من شاشة الصنف، والعرض داخل صندوق الشراء (app/components/CompanionStrip.tsx).
 
 العلاقات التابعة للطلب تُحذف قبل الطلب عند عمليات التنظيف المتعمدة.
 

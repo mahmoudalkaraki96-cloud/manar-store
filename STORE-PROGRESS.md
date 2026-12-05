@@ -2810,6 +2810,11 @@
 - rooms.css, phone only (max-width:859px): .details becomes a wrapping row — category, then price with the favourite button beside it; quantity label hidden and the input matches the 52px add button; productSectionDivider hidden (the description card has its own heading); smaller margins/padding on gallery, divider lines, variants, share row, description, reviews, policies and related products; related heading on one line.
 - Verified by injecting the CSS on live Rokon (375px): page 2848px → 2517px.
 
+## 2026-12-05 (Asia/Hebron) — COMPANIONS-UX / candidate 1.10.9
+- Owner asked: rename the section to «يمكن شراؤه معاً», fix desktop scrolling (hidden scrollbar + vertical wheel meant hidden cards were unreachable), and let shoppers open the item's page.
+- CompanionStrip: cards are divs; picture+name are a Link to /product/<id>; ✓ circle and a «+ اختر» pill toggle selection. scrollEdges() decides arrow visibility for RTL/LTR; non-passive wheel listener moves the row only while it can; mouse drag scrolls and suppresses the click.
+- New texts companions.open/pick/picked/scroll_left/scroll_right in AR/EN/HE; admin CompanionPicker heading renamed. Tests: two new cases in tests/product-companions.test.cjs.
+
 ## 2026-12-03 (Asia/Hebron) — ORDER-STOCK-SHORTAGE / candidate 1.10.8
 - Owner reported order status changes not saving ("تغيّر الطلب أو المخزون أثناء الحفظ"). Cause: Rokon (inventory on) order 2 has product 1112 at stock 0, so the stock guard rolled back the batch with a misleading message.
 - worker/order-edit.ts checks positive stock deltas before the batch and throws 409 {code:"stock_shortage",shortages:[{name,available,needed}]} naming each item (variant label in brackets). body.allowShortage=true skips that guard and uses MAX(0,stock-qty).
