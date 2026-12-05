@@ -1,15 +1,15 @@
 "use client";
 import {useEffect,useRef,useState,type PointerEvent as ReactPointerEvent,type MouseEvent as ReactMouseEvent} from "react";
 import Link from "next/link";
-import {catalogText,variantText,optionTitle,stockLimit,productAvailable,type Product,type Variant} from "../catalog-types";
+import {catalogText,companionGroup,variantText,optionTitle,stockLimit,productAvailable,type Product,type Variant} from "../catalog-types";
 import {useStoreLanguage} from "../store-language";
 import {productThumbnail} from "../image-utils";
 import {addCartItem} from "../cart-storage";
 
-/** Items the strip can offer: on sale now and addable in one tap (no customer text fields to fill). */
+/** Items the strip can offer: the item's whole linked group (1.10.10), on sale now and addable in one tap (no customer text fields to fill). */
 export function offeredCompanions(product:Product,catalog:Product[]):Product[]{
  const byId=new Map(catalog.map(item=>[item.id,item]));
- return (product.companions||[]).map(id=>byId.get(id)).filter((item):item is Product=>Boolean(item&&item.id!==product.id&&item.active!==false&&productAvailable(item)&&!item.customFields?.length));
+ return companionGroup(product.id,catalog.some(item=>item.id===product.id)?catalog:[product,...catalog]).map(id=>byId.get(id)).filter((item):item is Product=>Boolean(item&&item.id!==product.id&&item.active!==false&&productAvailable(item)&&!item.customFields?.length));
 }
 
 const availableVariants=(item:Product)=>(item.variants||[]).filter(variant=>stockLimit(item,variant)>0);
