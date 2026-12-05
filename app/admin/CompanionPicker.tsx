@@ -20,7 +20,7 @@ export default function CompanionPicker({products,productId,value,onChange,bothW
  const move=(from:number,to:number)=>{if(to<0||to>=chosen.length||from===to)return;const ids=chosen.map(item=>item.id);const [item]=ids.splice(from,1);ids.splice(to,0,item);onChange(ids)};
  const note=(item:Product)=>!item.active?"مخفي — ما رح يظهر بالمتجر":!item.inStock?"خلصان — ما رح يظهر لحد ما يرجع":item.customFields?.length?"فيه حقول تخصيص — ما بنضاف من الشريط":"";
  return <section className="editorCard companionPicker">
-  <div className="editorCardHead"><h3>يُطلب معه عادةً</h3><small>{chosen.length?`${chosen.length} صنف`:"اختياري"}</small></div>
+  <div className="editorCardHead"><h3>يمكن شراؤه معاً</h3><small>{chosen.length?`${chosen.length} صنف`:"اختياري"}</small></div>
   <p className="companionHint">أصناف بتظهر للزبون داخل صفحة هذا الصنف تحت زر الواتساب، وبقدر يضيفها للسلة مع الصنف بضغطة.</p>
   <div className="companionSearch">
    <input value={query} onChange={event=>setQuery(event.target.value)} onKeyDown={event=>{if(event.key==="Enter"){event.preventDefault();if(results[0])add(results[0].id)}}} placeholder="ابحث باسم الصنف أو رقمه…" aria-label="ابحث عن صنف لإضافته"/>
