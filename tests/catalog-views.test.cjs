@@ -43,8 +43,8 @@ test("view requests are parsed and normalised; anything else is rejected",()=>{
  for(const bad of ["/api/catalog/product/abc","/api/catalog/collection/everything","/api/catalog/unknown","/api/catalog/category"])assert.equal(p(bad),null,bad);
 });
 
-test("only the search page still loads the full catalog",()=>{
+test("1.10.13: no storefront page loads the full catalog any more",()=>{
  const users=[];(function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=d+"/"+e.name;if(e.isDirectory()){if(e.name!=="admin")walk(f)}else if(/\.tsx?$/.test(e.name)&&/\bloadCatalog\(\)/.test(fs.readFileSync(f,"utf8"))&&!f.endsWith("catalog-types.ts"))users.push(f)}})("app");
- assert.deepEqual(users.sort(),["app/search/SearchResultsClient.tsx"]);
+ assert.deepEqual(users.sort(),[]);
  assert.match(fs.readFileSync("app/products/[collection]/page.tsx","utf8"),/loadCollectionCatalog\(params\.collection\)/);
 });

@@ -29,7 +29,7 @@ test("1.9.4: product card, search, product page, menu and breadcrumbs show trans
 test("1.9.4: the header search shows it is searching before it says nothing was found",()=>{
  const header=read("app/components/StoreHeader.tsx");
  assert.match(header,/setSearching\(true\)/);
- assert.match(header,/\.finally\(\(\)=>\{if\(alive\)setSearching\(false\)\}\)/);
- assert.match(header,/searching\?<div className="searchPanelLoading" role="status">\{t\("search\.searching"\)\}<\/div>:!categoryResults\.length&&<div className="noSearchResults">/);
+ assert.match(header,/\.finally\(\(\)=>\{window\.clearTimeout\(limit\);if\(alive\)setSearching\(false\)\}\)/);
+ assert.match(header,/searching\?<div className="searchPanelLoading" role="status">\{t\("search\.searching"\)\}<\/div>:searchFailed\?<div className="noSearchResults searchPanelFailed"[^]*?<\/div>:!categoryResults\.length&&<div className="noSearchResults">/);
  assert.match(read("app/globals.css"),/\.globalSearchPanel \.searchPanelLoading::before\{/);
 });

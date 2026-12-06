@@ -2,7 +2,7 @@ import {priceDiscounts} from "../shared/discounts";
 import {normalizeHeifUpload,ImageUploadError} from "./normalize-upload";
 import {THUMBNAIL_WIDTHS,PREMADE_WIDTHS,thumbnailFormat} from "../shared/image-sizes";
 import {parseSourcingItems,readSourcing} from "./sourcing";
-import {catalogViewRequest,publicCatalog,categoriesView,homeView,categoryView,collectionView,productView,itemsView,searchView} from "./catalog-views";
+import {catalogViewRequest,publicCatalog,categoriesView,homeView,categoryView,collectionView,productView,itemsView,searchView,resultsView} from "./catalog-views";
 import type {CatalogResponse} from "../app/catalog-types";
 import {readOverviewExtras} from "./overview-extras";
 import {isHeifFile} from "../shared/heif";
@@ -772,9 +772,22 @@ async function readCatalog(env: Env, includeInactive = false) {
   return { categories, products: withCompanions };
 }
 
+// 1.10.13: the public catalog is read from the database at most once every 20 seconds per running copy of the store,
+// so typing in the search box no longer reads every product for each letter. Checkout, orders and the admin always read fresh.
+const PUBLIC_CATALOG_TTL_MS = 20_000;
+const publicCatalogCache = new WeakMap<D1Database, {at: number; data: Promise<CatalogResponse>}>();
+function readPublicCatalog(env: Env): Promise<CatalogResponse> {
+  const cached = publicCatalogCache.get(env.DB);
+  if (cached && Date.now() - cached.at < PUBLIC_CATALOG_TTL_MS) return cached.data;
+  const data = readCatalog(env, false).then((catalog) => publicCatalog(catalog as unknown as CatalogResponse));
+  publicCatalogCache.set(env.DB, {at: Date.now(), data});
+  data.catch(() => { if (publicCatalogCache.get(env.DB)?.data === data) publicCatalogCache.delete(env.DB); });
+  return data;
+}
+
 /** /api/catalog/<view>: the slice of the catalog one storefront page needs (see worker/catalog-views.ts). */
 async function catalogViewResponse(env: Env, request: {view: string; arg: string; lang?: string}) {
-  const data = publicCatalog(await readCatalog(env, false) as unknown as CatalogResponse);
+  const data = await readPublicCatalog(env);
   let result: CatalogResponse | null;
   switch (request.view) {
     case "categories": result = categoriesView(data); break;
@@ -787,6 +800,7 @@ async function catalogViewResponse(env: Env, request: {view: string; arg: string
     case "collection": result = collectionView(data, request.arg); break;
     case "product": result = productView(data, Number(request.arg)); break;
     case "items": result = itemsView(data, request.arg ? request.arg.split(",").map(Number) : []); break;
+    case "results": result = resultsView(data, request.arg, request.lang || ""); break;
     default: result = searchView(data, request.arg, request.lang || "");
   }
   return result ? publicJson(result) : json({ error: "Not Found" }, { status: 404 });
@@ -1171,7 +1185,7 @@ async function api(request: Request, env: Env, url: URL,ctx:ExecutionContext): P
     if(target.origin!==url.origin)return json({error:"Invalid path"},{status:400});
     return json({head:await storefrontSeo(env,target)},{headers:{"cache-control":"no-store"}});
   }
-  if (request.method === "GET" && url.pathname === "/api/catalog") return publicJson(publicCatalog(await readCatalog(env, false) as unknown as CatalogResponse));
+  if (request.method === "GET" && url.pathname === "/api/catalog") return publicJson(await readPublicCatalog(env));
   if (request.method === "GET" && url.pathname.startsWith("/api/catalog/")) {
     const viewRequest = catalogViewRequest(url.pathname, url.searchParams);
     if (viewRequest) return catalogViewResponse(env, viewRequest);

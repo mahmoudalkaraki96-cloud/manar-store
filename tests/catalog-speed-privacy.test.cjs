@@ -25,8 +25,10 @@ test("public data has no purchase price, wholesale price or suppliers, for produ
 
 test("every public catalog response goes through the filter; the admin keeps the full data",()=>{
  const index=fs.readFileSync("worker/index.ts","utf8");
- assert.match(index,/url\.pathname === "\/api\/catalog"\) return publicJson\(publicCatalog\(await readCatalog\(env, false\)/);
- assert.match(index,/const data = publicCatalog\(await readCatalog\(env, false\) as unknown as CatalogResponse\);/);
+ // 1.10.13: both go through readPublicCatalog, which applies publicCatalog.
+ assert.match(index,/url\.pathname === "\/api\/catalog"\) return publicJson\(await readPublicCatalog\(env\)\)/);
+ assert.match(index,/const data = await readPublicCatalog\(env\);/);
+ assert.match(index,/readCatalog\(env, false\)\.then\(\(catalog\) => publicCatalog\(catalog as unknown as CatalogResponse\)\)/);
  assert.match(index,/url\.pathname === "\/api\/admin\/catalog"\) return json\(await readCatalog\(env, true\)\)/);
 });
 

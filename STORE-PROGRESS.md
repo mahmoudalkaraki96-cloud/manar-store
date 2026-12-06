@@ -2810,6 +2810,11 @@
 - rooms.css, phone only (max-width:859px): .details becomes a wrapping row — category, then price with the favourite button beside it; quantity label hidden and the input matches the 52px add button; productSectionDivider hidden (the description card has its own heading); smaller margins/padding on gallery, divider lines, variants, share row, description, reviews, policies and related products; related heading on one line.
 - Verified by injecting the CSS on live Rokon (375px): page 2848px → 2517px.
 
+## 2026-12-06 (Asia/Hebron) — SEARCH-SPEED / candidate 1.10.13
+- Owner: search slow and sometimes stuck on loading. Measured Rokon /search?q=صينية: page waited for full /api/catalog (829KB gz, ~6MB raw) before showing 164 matches, 4.1s on desktop; no timeout anywhere. Header search: 1.1–1.7s per request (every request read the whole DB).
+- resultsView + /api/catalog/results (all matches up to 1000, cardProduct). SearchResultsClient uses searchResultsCatalog with AbortController, 12s timeout, retry button, 250ms debounce, ProductBatches. StoreHeader search aborts older requests, 12s timeout, retry.
+- worker readPublicCatalog: 20s per-isolate cache (WeakMap on env.DB) for /api/catalog and views only; checkout/orders/admin still read fresh. Tests: tests/search-speed.test.cjs (3); 1.9.4 header test and catalog tests updated; no storefront page calls loadCatalog() now.
+
 ## 2026-12-06 (Asia/Hebron) — CATALOG-SPEED-PRIVACY / candidate 1.10.12
 - Owner: «كل المنتجات» / «المضاف حديثاً» very slow. Measured Rokon /products/newest: 4153 cards, 57k DOM nodes, 8306 imgs, ~10.4s; catalog 5.3MB raw / 950KB gzip.
 - Found purchasePrice (and wholesale/suppliers when set) in the public catalog: 4150 Rokon, 1309 Manar products. publicCatalog() in worker/catalog-views.ts strips them for /api/catalog and every view; admin catalog unchanged. Storefront never used wholesale (page.tsx wholesale state is always false).
