@@ -1,49 +1,50 @@
 {
-  "started_at": "2026-11-29T13:26:55.203704+02:00",
+  "started_at": "2026-12-06T13:20:15.033578+02:00",
   "mode": "apply",
   "status": "completed",
   "results": [
     {
-      "id": 4109,
-      "item_number": 5109,
-      "name": "بروش عريس",
+      "id": 4112,
+      "item_number": 5112,
+      "name": "صندوق كرتون مقوى مميز مقاس (36*24*5)",
       "active": 0,
       "stock_quantity": 0,
       "price_agorot": 1500,
-      "source_id": 1471,
+      "source_id": 1473,
       "status": "imported_draft",
-      "source_url": "https://dofesh.ps/?app=product.show.1471",
-      "images": 2,
-      "variants": 2,
-      "fields": 1
+      "source_url": "https://dofesh.ps/?app=product.show.1473",
+      "images": 1,
+      "variants": 0,
+      "fields": 0
     },
     {
-      "id": 4110,
-      "item_number": 5110,
-      "name": "مادلية خارطة فلسطين",
-      "active": 0,
-      "stock_quantity": 0,
-      "price_agorot": 400,
-      "source_id": 1470,
-      "status": "imported_draft",
-      "source_url": "https://dofesh.ps/?app=product.show.1470",
-      "images": 3,
-      "variants": 2,
-      "fields": 1
-    },
-    {
-      "id": 4111,
-      "item_number": 5111,
-      "name": "علبة شفاف bvc مقاس 10*10*9",
+      "id": 4113,
+      "item_number": 5113,
+      "name": "شنتة اكريلك مع ايد شبرة",
       "active": 0,
       "stock_quantity": 0,
       "price_agorot": 1800,
-      "source_id": 1469,
+      "source_id": 1472,
       "status": "imported_draft",
-      "source_url": "https://dofesh.ps/?app=product.show.1469",
+      "source_url": "https://dofesh.ps/?app=product.show.1472",
       "images": 1,
       "variants": 1,
       "fields": 0
+    },
+    {
+      "source_id": 1471,
+      "status": "skipped_error",
+      "reason": "ValueError"
+    },
+    {
+      "source_id": 1470,
+      "status": "skipped_error",
+      "reason": "ValueError"
+    },
+    {
+      "source_id": 1469,
+      "status": "skipped_error",
+      "reason": "ValueError"
     },
     {
       "source_id": 1468,
@@ -6744,6 +6745,6 @@
     }
   ],
   "pages": 22,
-  "cards": 1315,
-  "updated_at": "2026-11-29T15:20:42.225957+02:00"
+  "cards": 1316,
+  "updated_at": "2026-12-06T15:14:11.457554+02:00"
 }
