@@ -65,6 +65,10 @@ html[dir="rtl"] .productPage .details.tidyBuy .qtyStepper{flex-direction:row-rev
 .companionVariantPicker div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .companionVariantPicker button{border:1px solid color-mix(in srgb,var(--green) 40%,#ddd);background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;cursor:pointer}
 .companionVariantPicker button:hover{border-color:var(--green)}
+/* 1.10.11: several options of one item can be ticked; «تم» closes the list. */
+.companionVariantPicker small{display:block;margin-top:2px;color:#888;font-size:11.5px}
+.companionVariantPicker button.on{background:var(--green);border-color:var(--green);color:#fff}
+.companionVariantPicker button.companionDone{border-style:dashed;font-weight:700}
 .companionTotal{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding-top:10px;border-top:1px dashed rgba(0,0,0,.12)}
 .companionTotal>div{display:flex;flex-direction:column;font-size:12.5px;color:#666;line-height:1.4}
 .companionTotal>div b{font-size:18px;color:#222}

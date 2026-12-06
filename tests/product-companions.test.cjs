@@ -111,7 +111,8 @@ test("1.10.9: new title, picture and name open the product page, selection has i
  assert.match(texts,/"companions\.title": \{AR: "يمكن شراؤه معاً"/);
  assert.match(fs.readFileSync("app/admin/CompanionPicker.tsx","utf8"),/<h3>يمكن شراؤه معاً<\/h3>/);
  assert.match(body,/<Link className="companionLink" href=\{`\/product\/\$\{item\.id\}`\}/);
- assert.equal((body.match(/onClick=\{\(\)=>toggle\(item\)\}/g)||[]).length,2,"✓ circle and the pick pill");
+ assert.match(body,/className="companionCheck"[^>]*onClick=\{\(\)=>check\(item\)\}/,"✓ circle");
+ assert.match(body,/className="companionPick"[^>]*onClick=\{\(\)=>pick\(item\)\}/,"the pick pill");
  assert.match(body,/addEventListener\("wheel",wheel,\{passive:false\}\)/);
  for(const key of ["open","pick","picked","scroll_left","scroll_right"])assert.match(texts,new RegExp(`"companions\.${key}": \{AR: "[^"]+", EN: "[^"]+", HE: "[^"]+"\}`));
 });
@@ -144,4 +145,21 @@ test("1.10.10: product page data and the admin picker use the group",async()=>{
  const picker=fs.readFileSync("app/admin/CompanionPicker.tsx","utf8");
  assert.match(picker,/companionGroup\(productId,/);
  assert.match(picker,/ضمن مجموعة فيها \{groupSize\+1\} صنف/);
+});
+
+test("1.10.11: several options of one item can be picked, each becomes its own cart line",async()=>{
+ const body=fs.readFileSync("app/components/CompanionStrip.tsx","utf8");
+ const fn=body.match(/export const optionKey[\s\S]*?\r?\n}\r?\n/)[0];
+ const dir7=fs.mkdtempSync(path.join(os.tmpdir(),"companion-options-"));
+ fs.writeFileSync(path.join(dir7,"options.mjs"),stripTypeScriptTypes(fn,{mode:"transform"}));
+ const {toggleOption}=await import(pathToFileURL(path.join(dir7,"options.mjs")).href);
+ const big={id:1,name:"big"},small={id:2,name:"small"};
+ let lines=toggleOption([],big);lines=toggleOption(lines,small);
+ assert.deepEqual(lines.map(v=>v.id),[1,2],"both options kept");
+ assert.deepEqual(toggleOption(lines,{id:1,name:"big"}).map(v=>v.id),[2],"ticking again removes only that option");
+ assert.deepEqual(toggleOption([],undefined),[undefined],"plain item");
+ assert.match(body,/for\(const line of chosenLines\)addCartItem\(line\.item,line\.variant,1\)/);
+ assert.match(body,/onClick=\{\(\)=>setLines\(pickingItem,toggleOption\(linesOf\(pickingItem\),variant\)\)\}/,"option buttons toggle instead of replacing");
+ const texts=fs.readFileSync("shared/ui-message-defaults.ts","utf8");
+ for(const key of ["choose_many","done","options","picked_count"])assert.match(texts,new RegExp(`"companions\.${key}": \{AR: "[^"]+", EN: "[^"]+", HE: "[^"]+"\}`));
 });
