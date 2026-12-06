@@ -47,8 +47,18 @@ export function loadItemsCatalog(ids:number[]){
  return list.length?view(`/api/catalog/items?ids=${list.join(",")}`):loadCategories().then(data=>({...data,products:[]}));
 }
 /** Header search suggestions; not kept between queries. */
-export function searchCatalog(query:string,language:string):Promise<CatalogResponse>{
- return fetchView(`/api/catalog/search?q=${encodeURIComponent(query.trim())}&lang=${encodeURIComponent(language)}`);
+export function searchCatalog(query:string,language:string,signal?:AbortSignal):Promise<CatalogResponse>{
+ return fetch(`/api/catalog/search?q=${encodeURIComponent(query.trim())}&lang=${encodeURIComponent(language)}`,{cache:"no-store",signal}).then(response=>{
+  if(!response.ok)throw new Error("catalog_view_"+response.status);
+  return response.json() as Promise<CatalogResponse>;
+ });
+}
+/** 1.10.13: products for the search results page (every match, as light cards); not kept between searches. */
+export function searchResultsCatalog(query:string,language:string,signal?:AbortSignal):Promise<CatalogResponse>{
+ return fetch(`/api/catalog/results?q=${encodeURIComponent(query.trim())}&lang=${encodeURIComponent(language)}`,{cache:"no-store",signal}).then(response=>{
+  if(!response.ok)throw new Error("catalog_view_"+response.status);
+  return response.json() as Promise<CatalogResponse>;
+ }).then(remember);
 }
 export const refreshCatalogViews=()=>Promise.allSettled([...views.values()].map(cache=>cache.refresh()));
 export const catalogViewsStale=()=>[...views.values()].some(cache=>cache.isStale());

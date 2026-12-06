@@ -92,6 +92,13 @@ export function searchView(data:CatalogResponse,query:string,language:string):Ca
  return {...data,products:data.products.filter(p=>matchesLocale(p,q,language)).slice(0,MAX_SEARCH)};
 }
 
+/** 1.10.13: the search results page. Every match (up to MAX_RESULTS) as light cards, so the page no longer downloads the whole catalog. */
+export const MAX_RESULTS=1000;
+export function resultsView(data:CatalogResponse,query:string,language:string):CatalogResponse{
+ const q=query.trim().slice(0,80);if(!q)return {...data,products:[]};
+ return {...data,products:data.products.filter(p=>matchesLocale(p,q,language)).slice(0,MAX_RESULTS).map(cardProduct)};
+}
+
 /** Parses /api/catalog/<view>[/<arg>]; null when the path is not a catalog view. */
 export function catalogViewRequest(pathname:string,search:URLSearchParams){
  const m=pathname.match(/^\/api\/catalog\/([a-z]+)(?:\/([^/]+))?\/?$/);if(!m)return null;
@@ -103,7 +110,7 @@ export function catalogViewRequest(pathname:string,search:URLSearchParams){
   case "collection":return arg in collections?{view,arg}:null;
   case "product":return /^\d+$/.test(arg)?{view,arg}:null;
   case "items":return {view,arg:(search.get("ids")||"").split(",").filter(id=>/^\d+$/.test(id)).slice(0,MAX_IDS).sort((a,b)=>Number(a)-Number(b)).join(",")};
-  case "search":return {view,arg:(search.get("q")||"").trim().slice(0,80),lang:(search.get("lang")||"").toUpperCase().replace(/[^A-Z-]/g,"").slice(0,8)};
+  case "search":case "results":return {view,arg:(search.get("q")||"").trim().slice(0,80),lang:(search.get("lang")||"").toUpperCase().replace(/[^A-Z-]/g,"").slice(0,8)};
   default:return null;
  }
 }
