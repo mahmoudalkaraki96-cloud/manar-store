@@ -38,11 +38,13 @@ test("view requests are parsed and normalised; anything else is rejected",()=>{
  assert.deepEqual(p("/api/catalog/items","ids=9,2,x,2"),{view:"items",arg:"2,2,9"});
  assert.deepEqual(p("/api/catalog/search","q= شمعة &lang=en"),{view:"search",arg:"شمعة",lang:"EN"});
  assert.deepEqual(p("/api/catalog/category/%D9%88%D8%B1%D8%AF"),{view:"category",arg:"ورد"});
- for(const bad of ["/api/catalog/product/abc","/api/catalog/collection/all","/api/catalog/unknown","/api/catalog/category"])assert.equal(p(bad),null,bad);
+ // 1.10.12: «كل المنتجات» now has its own trimmed collection view.
+ assert.deepEqual(p("/api/catalog/collection/all"),{view:"collection",arg:"all"});
+ for(const bad of ["/api/catalog/product/abc","/api/catalog/collection/everything","/api/catalog/unknown","/api/catalog/category"])assert.equal(p(bad),null,bad);
 });
 
-test("only the all-products and search pages still load the full catalog",()=>{
+test("only the search page still loads the full catalog",()=>{
  const users=[];(function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=d+"/"+e.name;if(e.isDirectory()){if(e.name!=="admin")walk(f)}else if(/\.tsx?$/.test(e.name)&&/\bloadCatalog\(\)/.test(fs.readFileSync(f,"utf8"))&&!f.endsWith("catalog-types.ts"))users.push(f)}})("app");
- assert.deepEqual(users.sort(),["app/products/[collection]/page.tsx","app/search/SearchResultsClient.tsx"]);
- assert.match(fs.readFileSync("app/products/[collection]/page.tsx","utf8"),/params\.collection==="all"\?loadCatalog\(\)/);
+ assert.deepEqual(users.sort(),["app/search/SearchResultsClient.tsx"]);
+ assert.match(fs.readFileSync("app/products/[collection]/page.tsx","utf8"),/loadCollectionCatalog\(params\.collection\)/);
 });

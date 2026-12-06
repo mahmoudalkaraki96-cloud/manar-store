@@ -17,7 +17,8 @@ function fetchView(path:string):Promise<CatalogResponse>{
 const known=new Map<number,Product>();
 let knownCategories:Category[]=[];
 function remember(data:CatalogResponse){
- for(const product of data.products||[])known.set(product.id,product);
+ // 1.10.12: a trimmed list copy never replaces a full product already loaded.
+ for(const product of data.products||[])if(!product.listOnly||!known.get(product.id)||known.get(product.id)?.listOnly)known.set(product.id,product);
  if(data.categories?.length)knownCategories=data.categories;
  return data;
 }

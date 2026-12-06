@@ -2,7 +2,7 @@ import {priceDiscounts} from "../shared/discounts";
 import {normalizeHeifUpload,ImageUploadError} from "./normalize-upload";
 import {THUMBNAIL_WIDTHS,PREMADE_WIDTHS,thumbnailFormat} from "../shared/image-sizes";
 import {parseSourcingItems,readSourcing} from "./sourcing";
-import {catalogViewRequest,categoriesView,homeView,categoryView,collectionView,productView,itemsView,searchView} from "./catalog-views";
+import {catalogViewRequest,publicCatalog,categoriesView,homeView,categoryView,collectionView,productView,itemsView,searchView} from "./catalog-views";
 import type {CatalogResponse} from "../app/catalog-types";
 import {readOverviewExtras} from "./overview-extras";
 import {isHeifFile} from "../shared/heif";
@@ -774,7 +774,7 @@ async function readCatalog(env: Env, includeInactive = false) {
 
 /** /api/catalog/<view>: the slice of the catalog one storefront page needs (see worker/catalog-views.ts). */
 async function catalogViewResponse(env: Env, request: {view: string; arg: string; lang?: string}) {
-  const data = await readCatalog(env, false) as unknown as CatalogResponse;
+  const data = publicCatalog(await readCatalog(env, false) as unknown as CatalogResponse);
   let result: CatalogResponse | null;
   switch (request.view) {
     case "categories": result = categoriesView(data); break;
@@ -1171,7 +1171,7 @@ async function api(request: Request, env: Env, url: URL,ctx:ExecutionContext): P
     if(target.origin!==url.origin)return json({error:"Invalid path"},{status:400});
     return json({head:await storefrontSeo(env,target)},{headers:{"cache-control":"no-store"}});
   }
-  if (request.method === "GET" && url.pathname === "/api/catalog") return publicJson(await readCatalog(env, false));
+  if (request.method === "GET" && url.pathname === "/api/catalog") return publicJson(publicCatalog(await readCatalog(env, false) as unknown as CatalogResponse));
   if (request.method === "GET" && url.pathname.startsWith("/api/catalog/")) {
     const viewRequest = catalogViewRequest(url.pathname, url.searchParams);
     if (viewRequest) return catalogViewResponse(env, viewRequest);
