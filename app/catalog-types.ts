@@ -60,6 +60,8 @@ export type Product = {
   specifications?: string;
   /** 1.10.5: ids of the "ordered together" items, in the owner's order. */
   companions?: number[];
+  /** 1.10.12: a trimmed copy from a list page (no description, specifications or full translations). */
+  listOnly?: boolean;
   stock: number;
   inStock: boolean;
   active: boolean;

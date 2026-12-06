@@ -2810,6 +2810,12 @@
 - rooms.css, phone only (max-width:859px): .details becomes a wrapping row — category, then price with the favourite button beside it; quantity label hidden and the input matches the 52px add button; productSectionDivider hidden (the description card has its own heading); smaller margins/padding on gallery, divider lines, variants, share row, description, reviews, policies and related products; related heading on one line.
 - Verified by injecting the CSS on live Rokon (375px): page 2848px → 2517px.
 
+## 2026-12-06 (Asia/Hebron) — CATALOG-SPEED-PRIVACY / candidate 1.10.12
+- Owner: «كل المنتجات» / «المضاف حديثاً» very slow. Measured Rokon /products/newest: 4153 cards, 57k DOM nodes, 8306 imgs, ~10.4s; catalog 5.3MB raw / 950KB gzip.
+- Found purchasePrice (and wholesale/suppliers when set) in the public catalog: 4150 Rokon, 1309 Manar products. publicCatalog() in worker/catalog-views.ts strips them for /api/catalog and every view; admin catalog unchanged. Storefront never used wholesale (page.tsx wholesale state is always false).
+- cardProduct() trims category/collection views (listOnly flag, name-only translations, no duplicate images, no description/specs/SEO/video/companions/slug); collections.all added and home rows skip it. app/catalog-views remember() never replaces a full product with a list copy.
+- app/components/ProductBatches.tsx: useProductBatches (48, IntersectionObserver 900px) + MoreProducts button; used by collection and category pages. Tests: tests/catalog-speed-privacy.test.cjs (4) and catalog-views tests updated; 301 pass, the 1.9.7 rooms strip test fails locally only (line endings in this fresh clone).
+
 ## 2026-12-06 (Asia/Hebron) — COMPANION-MULTI-OPTIONS / candidate 1.10.11
 - Owner could pick only one option of a multi-option item in «يمكن شراؤه معاً»; a second option replaced the first.
 - CompanionStrip: selection is Map<productId, Array<Variant|undefined>>; toggleOption/optionKey helpers; option chips toggle (aria-pressed) with a «تم» button; card shows joined labels or «N خيارات», summed price and «✓ N مختار»; each option is its own cart line.

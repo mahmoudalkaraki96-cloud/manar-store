@@ -23,14 +23,41 @@ const collections:Record<string,(products:Product[])=>Product[]>={
  newest:p=>[...p].sort((a,b)=>b.createdAt-a.createdAt),
  "most-ordered":p=>p.filter(x=>x.orders>0).sort((a,b)=>b.orders-a.orders),
  "top-rated":p=>p.filter(x=>x.ratingCount>0).sort((a,b)=>b.rating-a.rating),
+ // 1.10.12: «كل المنتجات» loads through the collection view too, so it gets the trimmed list.
+ all:p=>p,
 };
+
+/** 1.10.12: never sent to the storefront: purchase price, wholesale price and supplier details stay in the admin. */
+export function publicCatalog(data:CatalogResponse):CatalogResponse{
+ return {...data,products:data.products.map(product=>{
+  const copy:Record<string,unknown>={...product};delete copy.purchasePrice;delete copy.wholesale;delete copy.suppliers;
+  if(product.variants)copy.variants=product.variants.map(variant=>{const item:Record<string,unknown>={...variant};delete item.wholesale;return item});
+  return copy as unknown as Product;
+ })};
+}
+
+const onlyNames=(translations:Product["translations"])=>{
+ const names:Record<string,{name:string}>={};
+ for(const [language,text] of Object.entries(translations||{}))if(text?.name)names[language]={name:text.name};
+ return names;
+};
+/** 1.10.12: what a product card, the list search box and sorting need; the product page loads the rest. */
+export function cardProduct(product:Product):Product{
+ // The card shows image (or the first of images), so a second copy of the same picture is left out.
+ const firstImage=(image:unknown,images:string[]|undefined)=>image?[]:(images||[]).slice(0,1);
+ const copy:Record<string,unknown>={...product,listOnly:true,translations:onlyNames(product.translations),images:firstImage(product.image,product.images)};
+ for(const key of ["description","specifications","seoTitle","seoDescription","video","companions","slug"])delete copy[key];
+ if(product.variants)copy.variants=product.variants.map(variant=>({...variant,translations:onlyNames(variant.translations),images:firstImage(variant.image,variant.images)}));
+ return copy as unknown as Product;
+}
+const cards=(data:CatalogResponse):CatalogResponse=>({...data,products:data.products.map(cardProduct)});
 
 export function categoriesView(data:CatalogResponse):CatalogResponse{return {...data,products:[]}}
 
 /** Union of every home-page row (each limited to the store's row size) plus each top-level category's row. */
 export function homeView(data:CatalogResponse,limit:number):CatalogResponse{
  const n=Math.max(1,Math.min(24,Math.round(limit)||6)),chosen:Product[]=[];
- for(const select of Object.values(collections))chosen.push(...top(select(data.products),n));
+ for(const [name,select] of Object.entries(collections))if(name!=="all")chosen.push(...top(select(data.products),n));
  for(const root of data.categories.filter(c=>c.parentId==null)){const ids=treeIds(data.categories,root.id);chosen.push(...top(data.products.filter(p=>p.categoryId!=null&&ids.has(p.categoryId)),n))}
  return pick(data,chosen);
 }
@@ -39,11 +66,11 @@ export function homeView(data:CatalogResponse,limit:number):CatalogResponse{
 export function categoryView(data:CatalogResponse,slug:string):CatalogResponse|null{
  const category=data.categories.find(c=>c.slug===slug);if(!category)return null;
  const ids=treeIds(data.categories,category.id);
- return pick(data,data.products.filter(p=>p.categoryId!=null&&ids.has(p.categoryId)));
+ return cards(pick(data,data.products.filter(p=>p.categoryId!=null&&ids.has(p.categoryId))));
 }
 
 export function collectionView(data:CatalogResponse,name:string):CatalogResponse|null{
- const select=collections[name];return select?pick(data,select(data.products)):null;
+ const select=collections[name];return select?cards(pick(data,select(data.products))):null;
 }
 
 /** One product (by id or item number), its companions and the products the page shows as related (same category). */
