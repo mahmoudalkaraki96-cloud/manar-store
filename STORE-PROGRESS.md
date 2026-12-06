@@ -2810,6 +2810,11 @@
 - rooms.css, phone only (max-width:859px): .details becomes a wrapping row — category, then price with the favourite button beside it; quantity label hidden and the input matches the 52px add button; productSectionDivider hidden (the description card has its own heading); smaller margins/padding on gallery, divider lines, variants, share row, description, reviews, policies and related products; related heading on one line.
 - Verified by injecting the CSS on live Rokon (375px): page 2848px → 2517px.
 
+## 2026-12-06 (Asia/Hebron) — COMPANION-MULTI-OPTIONS / candidate 1.10.11
+- Owner could pick only one option of a multi-option item in «يمكن شراؤه معاً»; a second option replaced the first.
+- CompanionStrip: selection is Map<productId, Array<Variant|undefined>>; toggleOption/optionKey helpers; option chips toggle (aria-pressed) with a «تم» button; card shows joined labels or «N خيارات», summed price and «✓ N مختار»; each option is its own cart line.
+- New texts companions.choose_many/done/options/picked_count (AR/EN/HE). Tests: one new case, one 1.10.9 case updated. Fresh clone: the 1.9.7 rooms strip test fails locally on clean main too (line endings), not in CI.
+
 ## 2026-12-05 (Asia/Hebron) — COMPANION-GROUPS / candidate 1.10.10
 - Owner wants linked items to act as a group: opening any member shows all the other members, not only the hub (Rokon 4149 has 24 links; members linked back only to 4149).
 - companionGroup(productId, products) in app/catalog-types.ts: BFS over own + reverse links, own list first. Used by productView (worker/catalog-views.ts) and offeredCompanions (CompanionStrip). Saved links unchanged.
