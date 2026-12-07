@@ -2810,6 +2810,12 @@
 - rooms.css, phone only (max-width:859px): .details becomes a wrapping row — category, then price with the favourite button beside it; quantity label hidden and the input matches the 52px add button; productSectionDivider hidden (the description card has its own heading); smaller margins/padding on gallery, divider lines, variants, share row, description, reviews, policies and related products; related heading on one line.
 - Verified by injecting the CSS on live Rokon (375px): page 2848px → 2517px.
 
+## 2026-12-07 (Asia/Hebron) — PRICE-QUOTES / candidate 1.10.14
+- Owner wants price quotes from the admin, saved as PDF with prices; no customer on the quote, customer typed only when converting to an order.
+- worker/quotes.ts: price_quotes table (created on first use, per DB), quoteInput validation, saveQuote (number taken inside the INSERT), listQuotes (expired computed), deleteQuote (soft), convertQuote (claims the quote, createManualOrder, marks converted; failure releases; repeat returns the same order). Routes under /api/admin/orders/quotes so routePermission covers them.
+- app/admin/QuotesPanel.tsx: list + editor (OrderItemsEditor), PDF via downloadOrderPdf(fileName), print, wa.me/?text=, convert form. Nav «عروض الأسعار» in «اليوم», module permission orders.read.
+- Tests: tests/price-quotes.test.cjs (4, node:sqlite); admin nav test lists the new page. 308 pass, 1.9.7 rooms test local-only failure.
+
 ## 2026-12-06 (Asia/Hebron) — SEARCH-SPEED / candidate 1.10.13
 - Owner: search slow and sometimes stuck on loading. Measured Rokon /search?q=صينية: page waited for full /api/catalog (829KB gz, ~6MB raw) before showing 164 matches, 4.1s on desktop; no timeout anywhere. Header search: 1.1–1.7s per request (every request read the whole DB).
 - resultsView + /api/catalog/results (all matches up to 1000, cardProduct). SearchResultsClient uses searchResultsCatalog with AbortController, 12s timeout, retry button, 250ms debounce, ProductBatches. StoreHeader search aborts older requests, 12s timeout, retry.

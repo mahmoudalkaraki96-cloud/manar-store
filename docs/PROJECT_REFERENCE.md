@@ -71,6 +71,7 @@
 - الزوار والمشاهدات.
 - الموردون والمشتريات.
 - صفحة الطلب الخاصة: جدول order_tracking_keys (1.10.6) من worker/order-page.ts، الصفحة app/order/[key]/page.tsx، والرابط بالإدارة من profile.publicOrigin.
+- 1.10.14: عروض الأسعار: worker/quotes.ts (جدول price_quotes) ومسارات /api/admin/orders/quotes، وتبويب app/admin/QuotesPanel.tsx؛ التحويل لطلب عبر createManualOrder.
 - 1.10.13: صفحة البحث بتستعمل /api/catalog/results (resultsView) مع مهلة 12 ثانية وزر إعادة؛ readPublicCatalog بيحفظ البيانات العامة 20 ثانية.
 - 1.10.12: بيانات المتجر العامة بتمرّ على publicCatalog (بدون سعر الشراء والجملة والموردين)؛ صفحات القوائم بتاخد cardProduct المخففة وبترسم 48 صنف كل مرة (ProductBatches).
 - 1.10.10: الأصناف المربوطة مجموعة وحدة (companionGroup)؛ أي صنف بيعرض باقي المجموعة، والروابط المحفوظة زي ما هي.

@@ -2,6 +2,7 @@ import {priceDiscounts} from "../shared/discounts";
 import {normalizeHeifUpload,ImageUploadError} from "./normalize-upload";
 import {THUMBNAIL_WIDTHS,PREMADE_WIDTHS,thumbnailFormat} from "../shared/image-sizes";
 import {parseSourcingItems,readSourcing} from "./sourcing";
+import {listQuotes,saveQuote,deleteQuote,convertQuote} from "./quotes";
 import {catalogViewRequest,publicCatalog,categoriesView,homeView,categoryView,collectionView,productView,itemsView,searchView,resultsView} from "./catalog-views";
 import type {CatalogResponse} from "../app/catalog-types";
 import {readOverviewExtras} from "./overview-extras";
@@ -1304,6 +1305,20 @@ async function api(request: Request, env: Env, url: URL,ctx:ExecutionContext): P
   if(purchaseMatch&&request.method==="DELETE"){await env.DB.prepare("UPDATE purchases SET deleted_at=?,updated_at=? WHERE id=? AND status='draft'").bind(Date.now(),Date.now(),Number(purchaseMatch[1])).run();return json({ok:true});}
   const postPurchaseMatch=url.pathname.match(/^\/api\/admin\/purchases\/(\d+)\/post$/);
   if(postPurchaseMatch&&request.method==="POST")return postPurchase(env,Number(postPurchaseMatch[1]));
+  // 1.10.14: price quotes (orders.read to list, orders.write to save and convert, orders.delete to remove).
+  if(url.pathname==="/api/admin/orders/quotes"||url.pathname.startsWith("/api/admin/orders/quotes/")){
+   const quoteMatch=url.pathname.match(/^\/api\/admin\/orders\/quotes(?:\/(\d+))?(\/order)?$/);
+   if(!quoteMatch)return json({error:"Not Found"},{status:404});
+   const quoteId=quoteMatch[1]?Number(quoteMatch[1]):undefined;
+   try{
+    if(request.method==="GET"&&!quoteId)return json({quotes:await listQuotes(env.DB)});
+    if(request.method==="POST"&&!quoteId)return json({quote:await saveQuote(env.DB,await parseJson(request))});
+    if(request.method==="PUT"&&quoteId&&!quoteMatch[2])return json({quote:await saveQuote(env.DB,await parseJson(request),quoteId)});
+    if(request.method==="DELETE"&&quoteId&&!quoteMatch[2])return json(await deleteQuote(env.DB,quoteId));
+    if(request.method==="POST"&&quoteId&&quoteMatch[2]){await ensureManualOrderSchema(env);return json(await convertQuote(env.DB,quoteId,await parseJson(request),(await readStoreProfile(env.DB)).inventoryEnabled))}
+   }catch(error){if(error instanceof ManualOrderError)return json({error:error.message},{status:error.status});throw error}
+   return json({error:"Method Not Allowed"},{status:405});
+  }
   if(request.method==="POST"&&url.pathname==="/api/admin/orders"){
   await ensureManualOrderSchema(env);
   const body=await parseJson(request);if(body.ledgerCustomerId!=null)await ensureCustomerAuthSchema(env);

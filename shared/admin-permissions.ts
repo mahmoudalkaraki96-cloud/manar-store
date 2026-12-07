@@ -18,7 +18,7 @@ export function validPermissions(value:unknown):Permission[]{
  return [...new Set(value)] as Permission[];
 }
 export const modulePermission:Record<string,Permission>={
- 'نظرة عامة':'dashboard.read','التحليلات':'analytics.read','الطلبات':'orders.read','الزبائن':'customers.read',
+ 'نظرة عامة':'dashboard.read','التحليلات':'analytics.read','الطلبات':'orders.read','عروض الأسعار':'orders.read','الزبائن':'customers.read',
  'المنتجات':'products.read','الأقسام':'products.read','المتغيرات والمخزون':'products.read','الهايلايتس':'content.write',
  'استيراد الأصناف':'suppliers.write','المشتريات والموردون':'suppliers.write','الشحن والمناطق':'shipping.write',
  'مراجعات المنتجات':'content.write','العروض والمحتوى':'content.write','سياسات المتجر':'content.write','نصوص الواجهة':'content.write','الإعدادات':'settings.write','الخصومات وأكواد الخصم':'settings.write',

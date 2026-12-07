@@ -4,7 +4,7 @@ import {useEffect,useMemo,useState} from "react";
 // 1.9.8: sidebar groups — three always open, three that fold away.
 export type AdminNavGroup={key:string;label:string;collapsible?:boolean;items:string[]};
 export const adminNavGroups:AdminNavGroup[]=[
- {key:"today",label:"اليوم",items:["نظرة عامة","الطلبات","الزبائن"]},
+ {key:"today",label:"اليوم",items:["نظرة عامة","الطلبات","عروض الأسعار","الزبائن"]},
  {key:"catalog",label:"الكتالوج",items:["المنتجات","الأقسام","المتغيرات والمخزون","استيراد الأصناف"]},
  {key:"marketing",label:"التسويق",items:["الخصومات وأكواد الخصم","العروض والمحتوى","الهايلايتس","مراجعات المنتجات","التحليلات"]},
  {key:"operations",label:"العمليات",collapsible:true,items:["المشتريات والموردون","الشحن والمناطق"]},
@@ -15,6 +15,8 @@ export const adminNavGroups:AdminNavGroup[]=[
 const iconPaths:Record<string,string[]>={
  "نظرة عامة":["M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"],
  "الطلبات":["M6 3h12v18l-3-2-3 2-3-2-3 2z","M9 8h6M9 12h6"],
+ // 1.10.14
+ "عروض الأسعار":["M7 3h7l5 5v13H7z","M14 3v5h5","M10 13h6M10 17h4"],
  "الزبائن":["M12.5 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0z","M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5","M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.7 3 2.5 3.5 5.2"],
  "المنتجات":["M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z","M3 7.5 12 12l9-4.5M12 12v9"],
  "الأقسام":["M4.5 3h4A1.5 1.5 0 0 1 10 4.5v4A1.5 1.5 0 0 1 8.5 10h-4A1.5 1.5 0 0 1 3 8.5v-4A1.5 1.5 0 0 1 4.5 3zM15.5 3h4A1.5 1.5 0 0 1 21 4.5v4a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 14 8.5v-4A1.5 1.5 0 0 1 15.5 3zM4.5 14h4a1.5 1.5 0 0 1 1.5 1.5v4A1.5 1.5 0 0 1 8.5 21h-4A1.5 1.5 0 0 1 3 19.5v-4A1.5 1.5 0 0 1 4.5 14zM15.5 14h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5z"],

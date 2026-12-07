@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
-const allPages=["نظرة عامة","التحليلات","الطلبات","الزبائن","المنتجات","الأقسام","المتغيرات والمخزون","الهايلايتس","استيراد الأصناف","المشتريات والموردون","الشحن والمناطق","مراجعات المنتجات","العروض والمحتوى","سياسات المتجر","نصوص الواجهة","الخصومات وأكواد الخصم","الإعدادات","المستخدمون والصلاحيات","مجموعات الصلاحيات","سجل الحركات"];
+const allPages=["نظرة عامة","التحليلات","الطلبات","عروض الأسعار","الزبائن","المنتجات","الأقسام","المتغيرات والمخزون","الهايلايتس","استيراد الأصناف","المشتريات والموردون","الشحن والمناطق","مراجعات المنتجات","العروض والمحتوى","سياسات المتجر","نصوص الواجهة","الخصومات وأكواد الخصم","الإعدادات","المستخدمون والصلاحيات","مجموعات الصلاحيات","سجل الحركات"];
 test('1.9.8: sidebar keeps every admin page exactly once in six groups, three of them folding',()=>{
  const nav=read('app/admin/AdminNav.tsx');
  const block=nav.slice(nav.indexOf('export const adminNavGroups'),nav.indexOf('];',nav.indexOf('export const adminNavGroups')));
