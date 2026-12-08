@@ -277,6 +277,7 @@ export const uiMessageDefaults: Record<string, Record<string, string>> = {
   "order_page.deliver_to": {AR: "التوصيل إلى", EN: "Deliver to", HE: "משלוח אל"},
   "order_page.details": {AR: "تفاصيل الطلب", EN: "Order details", HE: "פרטי ההזמנה"},
   "order_page.free": {AR: "مجاني", EN: "Free", HE: "חינם"},
+  "order_page.keep_link": {AR: "احفظ هالرابط لتتابع طلبك", EN: "Keep this link to follow your order", HE: "שמרו את הקישור כדי לעקוב אחרי ההזמנה"},
   "order_page.link_copied": {AR: "تم نسخ رابط الطلب", EN: "Order link copied", HE: "קישור ההזמנה הועתק"},
   "order_page.load_failed": {AR: "ما قدرنا نحمّل الطلب، جرّب كمان شوي.", EN: "Couldn't load the order. Try again shortly.", HE: "לא הצלחנו לטעון את ההזמנה. נסו שוב בעוד רגע."},
   "order_page.loading": {AR: "جاري تحميل طلبك…", EN: "Loading your order…", HE: "טוענים את ההזמנה…"},

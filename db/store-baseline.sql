@@ -793,3 +793,9 @@ CREATE TABLE IF NOT EXISTS order_tracking_keys (
   created_at INTEGER NOT NULL
 );
 INSERT INTO d1_migrations(name) VALUES('0040_order_tracking_keys.sql');
+CREATE TABLE IF NOT EXISTS order_short_links (
+  order_id INTEGER PRIMARY KEY,
+  short_code TEXT NOT NULL UNIQUE,
+  created_at INTEGER NOT NULL
+);
+INSERT INTO d1_migrations(name) VALUES('0041_order_short_links.sql');

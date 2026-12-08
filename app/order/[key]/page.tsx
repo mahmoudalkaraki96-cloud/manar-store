@@ -10,7 +10,7 @@ import {ORDER_STEPS,orderStep} from "../../../shared/order-status";
 import {rememberOrder} from "../../order-links";
 
 type OrderItem={name:string;variant:string;qty:number;unitPrice:number;total:number;image:string;productId:number|null;details:Array<{label:string;value:string}>};
-type Order={orderNumber:number;status:string;createdAt:number;paymentMethod:string;customerName:string;city:string;address:string;phone:string;notes:string;subtotal:number;discount:number;shipping:number;total:number;fees:Array<{label:string;amount:number}>;items:OrderItem[]};
+type Order={orderNumber:number;status:string;createdAt:number;paymentMethod:string;customerName:string;city:string;address:string;phone:string;notes:string;shortPath?:string;subtotal:number;discount:number;shipping:number;total:number;fees:Array<{label:string;amount:number}>;items:OrderItem[]};
 
 // 1.10.6: the customer's own order page, reached only through its private link.
 export default function OrderPage(){
@@ -41,7 +41,7 @@ export default function OrderPage(){
  const step=orderStep(order.status),cancelled=step<0;
  const stepLabel=(name:string)=>t("order_page.step_"+name);
  const statusLabel=cancelled?t("cancelled"):stepLabel(ORDER_STEPS[step]);
- const pageUrl=typeof window==="undefined"?"":window.location.href;
+ const pageUrl=typeof window==="undefined"?"":order.shortPath?window.location.origin+order.shortPath:window.location.href;
  const whatsapp=store.whatsappEnabled&&store.whatsapp?"https://wa.me/"+store.whatsapp.replace(/\D/g,"")+"?text="+encodeURIComponent([t("order_page.whatsapp_intro",{number:order.orderNumber}),"",t("products")+":",...order.items.map(item=>"- "+item.name+(item.variant?" — "+item.variant:"")+" × "+item.qty),"",t("total")+": "+money(order.total),"",pageUrl].join("\n")):"";
  const copy=async()=>{try{await navigator.clipboard.writeText(pageUrl);setCopied(true);window.setTimeout(()=>setCopied(false),2000)}catch{}};
  return <main style={style}><StoreHeader settings={store}/><section className="orderPage">

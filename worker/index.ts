@@ -27,7 +27,7 @@ import {loadStoreLanguages,saveStoreLanguages,translatableCodes,mergeTranslation
 import {StoreLanguageError,validateStoreLanguages,enabledLanguages,sourceLanguage,languageTag} from "../shared/store-languages";
 import {loadUiTexts,saveUiTexts} from "./ui-texts";
 import {loadCompanions,saveCompanions} from "./product-companions";
-import {ensureTrackingSchema,newTrackingKey,readOrderPage,trackingKeys} from "./order-page";
+import {ensureTrackingSchema,keyForShortCode,newShortCode,newTrackingKey,readOrderPage,shortCodes,shortOrderPath,trackingKeys} from "./order-page";
 import {UiTextError,uiTextKeys,defaultUiText,interfaceText} from "../shared/ui-messages";
 import {formatMoney} from "../shared/money";
 import {changeProductCategory,ProductCategoryError} from "./product-category";
@@ -620,11 +620,12 @@ async function createOrder(request:Request,env:Env,ctx:ExecutionContext){
   const orderIdQuery="(SELECT id FROM orders WHERE order_number=?)";
   // 1.10.6: the private link for the customer's order page.
   await ensureTrackingSchema(env.DB);
-  const trackingKey=newTrackingKey();
+  const trackingKey=newTrackingKey(),shortCode=newShortCode();
   const statements=[
     env.DB.prepare("INSERT INTO orders (order_number,status,customer_name,phone,address,city,subtotal_agorot,shipping_agorot,discount_agorot,total_agorot,payment_method,payment_status,notes,created_at,updated_at,customer_account_id,accepted_policy_version,policy_accepted_at) VALUES (?,'new',?,?,?,?,?,?,?,?,'cash_on_delivery','pending',?,?,?,?,?,?)").bind(number,name,phone,address,city,subtotal,shipping,discount,total,notes,now,now,account?.id||null,acceptedPolicyVersion,now),
     env.DB.prepare(`INSERT INTO order_inventory_policies(order_id,tracking_enabled) VALUES (${orderIdQuery},?)`).bind(number,inventoryEnabled?1:0),
     env.DB.prepare(`INSERT INTO order_tracking_keys(order_id,tracking_key,created_at) VALUES (${orderIdQuery},?,?)`).bind(number,trackingKey,now),
+    env.DB.prepare(`INSERT INTO order_short_links(order_id,short_code,created_at) VALUES (${orderIdQuery},?,?)`).bind(number,shortCode,now),
     ...lines.map(line=>env.DB.prepare(`INSERT INTO order_items (order_id,product_id,variant_id,item_number,product_name,variant_label,customization_json,quantity,unit_price_agorot,line_total_agorot) VALUES (${orderIdQuery},?,?,?,?,?,?,?,?,?)`).bind(number,line.productId,line.variantId,line.itemNumber,line.name,line.variantLabel,JSON.stringify(line.customizations),line.qty,line.unit,line.total)),
   ];
   if(quote.couponId)statements.push(env.DB.prepare("INSERT INTO discount_redemptions(order_number,rule_id,discount_agorot,order_total_agorot) VALUES(?,?,?,?)").bind(number,quote.couponId,quote.couponAgorot,total));
@@ -636,7 +637,7 @@ async function createOrder(request:Request,env:Env,ctx:ExecutionContext){
   }
   const orderId=Number(results[0].meta.last_row_id);
   ctx.waitUntil(notifyNewOrder(env,orderId,number,new URL(request.url).origin,account?.id||null,body.pushDeviceId,body.pushDeviceToken).catch(()=>console.error("new_order_push_failed")));
-  return json({ok:true,orderNumber:number,trackingKey,subtotal:subtotal/100,discount:discount/100,shipping:shipping/100,total:total/100});
+  return json({ok:true,orderNumber:number,trackingKey,shortUrl:new URL(request.url).origin+shortOrderPath(shortCode),subtotal:subtotal/100,discount:discount/100,shipping:shipping/100,total:total/100});
 }
 
 async function readOrders(env:Env){
@@ -1326,9 +1327,10 @@ async function api(request: Request, env: Env, url: URL,ctx:ExecutionContext): P
  }
  if (request.method === "GET" && url.pathname === "/api/admin/orders") {
   // 1.10.6: each order carries its customer page link (old orders get their key here the first time).
-  const [orders,keys,profile]=await Promise.all([readOrders(env),trackingKeys(env.DB),readStoreProfile(env.DB)]);
+  // 1.10.15: the link sent to the customer is the short one on the store's own address.
+  const [orders,keys,codes,profile]=await Promise.all([readOrders(env),trackingKeys(env.DB),shortCodes(env.DB),readStoreProfile(env.DB)]);
   const origin=profile.publicOrigin||url.origin;
-  return json({orders:orders.map(order=>({...order,trackingUrl:keys.has(order.id)?origin+"/order/"+keys.get(order.id):""}))});
+  return json({orders:orders.map(order=>({...order,trackingUrl:codes.has(order.id)?origin+shortOrderPath(codes.get(order.id)!):keys.has(order.id)?origin+"/order/"+keys.get(order.id):""}))});
  }
   if(request.method==='GET'&&url.pathname==='/api/admin/orders/customers'){const customers=await env.DB.prepare('SELECT id,name,phone,city,address FROM admin_customers ORDER BY name,id').all();return json({customers:customers.results});}
   // 1.10.0: payment method chosen by the store for each order.
@@ -1529,6 +1531,14 @@ const worker = {
       if(env.APP_SURFACE==="storefront"){
         const profile=await readStoreProfile(env.DB);
         if(profile.publicOrigin&&url.origin!==profile.publicOrigin){const target=new URL(url.pathname+url.search,profile.publicOrigin);return Response.redirect(target.toString(),308)}
+        // 1.10.15: the short order link opens the customer's order page; an unknown one goes to tracking by phone.
+        const shortMatch=request.method==="GET"?url.pathname.match(/^\/t\/([^/]{1,16})\/?$/):null;
+        if(shortMatch){
+          const privateHeaders={"cache-control":"no-store","referrer-policy":"no-referrer","x-robots-tag":"noindex, nofollow, noarchive"};
+          if(!await customerRateLimit(env,"order-page-ip:"+await sha256(request.headers.get("cf-connecting-ip")||"unknown"),120,600000))return new Response("Too Many Requests",{status:429,headers:privateHeaders});
+          const key=await keyForShortCode(env.DB,shortMatch[1]);
+          return new Response(null,{status:302,headers:{...privateHeaders,location:key?"/order/"+key:"/track-order"}});
+        }
       }
       if(request.method==="GET"&&["/manifest.webmanifest","/admin-manifest.webmanifest"].includes(url.pathname)){
         const row=await env.DB.prepare("SELECT store_name,site_name_ar,seo_description,logo_url,favicon_url,primary_color,background_color FROM store_settings WHERE id=1").first<Record<string,unknown>>();
