@@ -12,3 +12,5 @@
 @media(max-width:1000px){
  .checkoutBox input,.checkoutBox select,.checkoutBox textarea{font-size:16px}
 }
+/* 1.10.15: the short order link on the success screen. */
+.checkoutOrderLink{display:grid;gap:8px;margin:14px 0 6px;padding:12px;border:1px dashed #d9cfd4;border-radius:calc(12px*var(--theme-radius,1));background:#faf7f8}.checkoutOrderLink small{color:#6b5e65}.checkoutOrderLink code{font-size:15px;font-weight:700;direction:ltr;unicode-bidi:isolate;word-break:break-all}.checkoutOrderLink button{justify-self:center;border:1px solid var(--green,#24794d);background:#fff;color:var(--green,#24794d);border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}

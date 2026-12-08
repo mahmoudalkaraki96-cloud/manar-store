@@ -2810,6 +2810,13 @@
 - rooms.css, phone only (max-width:859px): .details becomes a wrapping row — category, then price with the favourite button beside it; quantity label hidden and the input matches the 52px add button; productSectionDivider hidden (the description card has its own heading); smaller margins/padding on gallery, divider lines, variants, share row, description, reviews, policies and related products; related heading on one line.
 - Verified by injecting the CSS on live Rokon (375px): page 2848px → 2517px.
 
+## 2026-12-08 (Asia/Hebron) — SHORT-ORDER-LINKS / candidate 1.10.15
+- Owner: the tracking link is long gibberish and the WhatsApp text starts with the customer's name; wants a short link, a copy button in the orders list, and the link shown to the customer after ordering.
+- worker/order-page.ts: order_short_links table (order_id PK, short_code UNIQUE), newShortCode (8 of 55 unambiguous chars, rejection sampling), shortCodes (fills missing), keyForShortCode (skips deleted orders); readOrderPage returns shortPath and makes a code for older orders. Migration drizzle/0041_order_short_links.sql + baseline.
+- worker/index.ts: checkout inserts the code in the same batch and returns shortUrl; storefront GET /t/<code> → 302 to /order/<key> (rate-limited like the order page, no-store, no-referrer, noindex) or /track-order; admin orders list trackingUrl is the short link on publicOrigin.
+- Admin OrdersPanel: row copy button (stopPropagation), WhatsApp text without the name. Storefront success dialog shows the short link with copy; order page copies the short link.
+- Tests: tests/short-order-links.test.cjs (6). 314 pass, 1.9.7 rooms test local-only failure; tsc only the known legacy-media error.
+
 ## 2026-12-07 (Asia/Hebron) — PRICE-QUOTES / candidate 1.10.14
 - Owner wants price quotes from the admin, saved as PDF with prices; no customer on the quote, customer typed only when converting to an order.
 - worker/quotes.ts: price_quotes table (created on first use, per DB), quoteInput validation, saveQuote (number taken inside the INSERT), listQuotes (expired computed), deleteQuote (soft), convertQuote (claims the quote, createManualOrder, marks converted; failure releases; repeat returns the same order). Routes under /api/admin/orders/quotes so routePermission covers them.
