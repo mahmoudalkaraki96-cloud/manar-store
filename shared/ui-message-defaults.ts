@@ -297,6 +297,8 @@ export const uiMessageDefaults: Record<string, Record<string, string>> = {
   "order_received": {AR: "تم استلام طلبك", EN: "Order received", HE: "ההזמנה התקבלה"},
   "out_of_stock": {AR: "نفدت الكمية", EN: "Out of stock", HE: "אזל מהמלאי"},
   "product.item_number": {AR: "رقم الصنف #{number}", EN: "Item #{number}", HE: "פריט #{number}"},
+  "product.sold_count": {AR: "انباع منه {count} قطعة", EN: "{count} sold", HE: "נמכרו {count} יחידות"},
+  "product.sold_one": {AR: "انباع منه قطعة وحدة", EN: "1 sold", HE: "נמכרה יחידה אחת"},
   "product.new_badge": {AR: "جديد", EN: "New", HE: "חדש"},
   "page_not_found": {AR: "الصفحة غير موجودة", EN: "Page not found", HE: "הדף לא נמצא"},
   "password": {AR: "كلمة المرور", EN: "Password", HE: "סיסמה"},

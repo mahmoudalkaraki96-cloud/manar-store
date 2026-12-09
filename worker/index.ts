@@ -790,6 +790,7 @@ function readPublicCatalog(env: Env): Promise<CatalogResponse> {
 }
 
 /** /api/catalog/<view>: the slice of the catalog one storefront page needs (see worker/catalog-views.ts). */
+const SOLD_COUNT_SQL = "SELECT COALESCE(SUM(oi.quantity),0) AS sold FROM order_items oi JOIN orders o ON o.id=oi.order_id WHERE oi.product_id=? AND o.deleted_at IS NULL AND o.status<>'cancelled'";
 async function catalogViewResponse(env: Env, request: {view: string; arg: string; lang?: string}) {
   const data = await readPublicCatalog(env);
   let result: CatalogResponse | null;
@@ -802,7 +803,16 @@ async function catalogViewResponse(env: Env, request: {view: string; arg: string
     }
     case "category": result = categoryView(data, request.arg); break;
     case "collection": result = collectionView(data, request.arg); break;
-    case "product": result = productView(data, Number(request.arg)); break;
+    case "product": {
+      result = productView(data, Number(request.arg));
+      // 1.10.17: how many pieces were sold, counted from the orders themselves (cancelled and deleted orders left out).
+      const key = Number(request.arg), main = result?.products.find(p => p.id === key) || result?.products.find(p => p.itemNumber === key);
+      if (result && main) {
+        const sold = await env.DB.prepare(SOLD_COUNT_SQL).bind(main.id).first<{ sold: number }>();
+        result = { ...result, products: result.products.map(p => p.id === main.id ? { ...p, soldCount: Number(sold?.sold || 0) } : p) };
+      }
+      break;
+    }
     case "items": result = itemsView(data, request.arg ? request.arg.split(",").map(Number) : []); break;
     case "results": result = resultsView(data, request.arg, request.lang || ""); break;
     default: result = searchView(data, request.arg, request.lang || "");

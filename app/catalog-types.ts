@@ -71,6 +71,8 @@ export type Product = {
   featured: boolean;
   views: number;
   orders: number;
+  /** 1.10.17: pieces sold, only on the product page's own product. */
+  soldCount?: number;
   rating: number;
   ratingCount: number;
   createdAt: number;

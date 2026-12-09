@@ -82,3 +82,5 @@ html[data-theme="rooms"] .productPage .details.tidyBuy .qtyStepper{border-color:
 html[data-theme="rooms"] .productPage .details.tidyBuy .qtyStepper button{background:transparent}
 html[data-theme="rooms"] .companionStrip{border-color:var(--r-line);background:var(--r-white)}
 html[data-theme="rooms"] .companionTotal .mainBtn{border-radius:999px!important}
+/* 1.10.17: how many pieces sold, under the price. */
+.detailSoldCount{display:inline-flex;align-items:center;gap:6px;margin:6px 0 2px;padding:5px 12px;border-radius:999px;background:color-mix(in srgb,var(--green,#24794d) 10%,#fff);color:var(--green,#24794d);font-size:13px;font-weight:700;line-height:1.4}

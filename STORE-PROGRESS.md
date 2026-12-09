@@ -2810,6 +2810,11 @@
 - rooms.css, phone only (max-width:859px): .details becomes a wrapping row — category, then price with the favourite button beside it; quantity label hidden and the input matches the 52px add button; productSectionDivider hidden (the description card has its own heading); smaller margins/padding on gallery, divider lines, variants, share row, description, reviews, policies and related products; related heading on one line.
 - Verified by injecting the CSS on live Rokon (375px): page 2848px → 2517px.
 
+## 2026-12-09 (Asia/Hebron) — SOLD-COUNT / candidate 1.10.17
+- Owner wants a line on each product page showing how many times it sold. products.order_count exists but is only changed by order edits (not by status changes), so the page uses a live sum instead.
+- worker/index.ts: SOLD_COUNT_SQL (SUM(order_items.quantity), orders not deleted and not cancelled); the product view adds soldCount to its own product only. Product page shows .detailSoldCount under the price when > 0; texts product.sold_count / product.sold_one.
+- Tests: tests/sold-count.test.cjs (3, node:sqlite). 322 pass, 1.9.7 rooms test local-only failure.
+
 ## 2026-12-09 (Asia/Hebron) — VARIANT-COST / candidate 1.10.16
 - Owner asked whether purchase price is per variant. Found: product_variants.purchase_price_agorot exists and is filled from imports (Rokon 2961/2991, 917 differ from product cost; Manar 1508/4004, 793 differ; Red Rose 0), sourcing.ts already prefers it, but readCatalog never selected it, the editor had no field, and saveProduct deleted and re-inserted all variants without it (cost lost, variant ids changed, order_items.variant_id set null). importProducts called saveProduct with variants:[] and media:[] for existing products (wiped variants and pictures).
 - saveProduct: variant_option_values cleared, options rebuilt, own variants (by id) updated in place with purchase_price_agorot, new ones inserted, removed ones deleted. readCatalog sorts variants by option value sort_order and returns purchasePrice for admin only; publicCatalog deletes variant purchasePrice too.
