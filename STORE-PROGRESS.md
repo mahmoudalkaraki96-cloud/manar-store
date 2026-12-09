@@ -2810,6 +2810,12 @@
 - rooms.css, phone only (max-width:859px): .details becomes a wrapping row — category, then price with the favourite button beside it; quantity label hidden and the input matches the 52px add button; productSectionDivider hidden (the description card has its own heading); smaller margins/padding on gallery, divider lines, variants, share row, description, reviews, policies and related products; related heading on one line.
 - Verified by injecting the CSS on live Rokon (375px): page 2848px → 2517px.
 
+## 2026-12-09 (Asia/Hebron) — VARIANT-COST / candidate 1.10.16
+- Owner asked whether purchase price is per variant. Found: product_variants.purchase_price_agorot exists and is filled from imports (Rokon 2961/2991, 917 differ from product cost; Manar 1508/4004, 793 differ; Red Rose 0), sourcing.ts already prefers it, but readCatalog never selected it, the editor had no field, and saveProduct deleted and re-inserted all variants without it (cost lost, variant ids changed, order_items.variant_id set null). importProducts called saveProduct with variants:[] and media:[] for existing products (wiped variants and pictures).
+- saveProduct: variant_option_values cleared, options rebuilt, own variants (by id) updated in place with purchase_price_agorot, new ones inserted, removed ones deleted. readCatalog sorts variants by option value sort_order and returns purchasePrice for admin only; publicCatalog deletes variant purchasePrice too.
+- Editor: per-variant cost field + profit (falls back to product cost). CSV export adds variant rows (variant_id, variant_name); importProducts updates existing products' own columns only, variant rows update that variant if it belongs to the item number; saveProduct only for new products.
+- Tests: tests/variant-cost.test.cjs (5, one runs the save SQL in node:sqlite with foreign keys). 319 pass, 1.9.7 rooms test local-only failure.
+
 ## 2026-12-08 (Asia/Hebron) — SHORT-ORDER-LINKS / candidate 1.10.15
 - Owner: the tracking link is long gibberish and the WhatsApp text starts with the customer's name; wants a short link, a copy button in the orders list, and the link shown to the customer after ordering.
 - worker/order-page.ts: order_short_links table (order_id PK, short_code UNIQUE), newShortCode (8 of 55 unambiguous chars, rejection sampling), shortCodes (fills missing), keyForShortCode (skips deleted orders); readOrderPage returns shortPath and makes a code for older orders. Migration drizzle/0041_order_short_links.sql + baseline.

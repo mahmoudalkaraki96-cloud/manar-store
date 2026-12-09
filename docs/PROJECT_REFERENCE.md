@@ -71,6 +71,7 @@
 - الزوار والمشاهدات.
 - الموردون والمشتريات.
 - صفحة الطلب الخاصة: جدول order_tracking_keys (1.10.6) من worker/order-page.ts، الصفحة app/order/[key]/page.tsx، والرابط بالإدارة من profile.publicOrigin.
+- 1.10.16: تكلفة لكل متغير (product_variants.purchase_price_agorot) بمحرر المنتج؛ saveProduct بيعدّل المتغيرات مكانها بدل الحذف (أرقامها ثابتة)؛ importProducts ما بيلمس متغيرات وصور المنتج الموجود، وأسطر variant_id بالـCSV بتعدّل المتغير.
 - 1.10.15: رابط الطلب القصير /t/<8 حروف>: جدول order_short_links من worker/order-page.ts (shortCodes، keyForShortCode)، والتحويل لـ/order/<key> بـworker/index.ts. زر النسخ بسطر الطلب بـOrdersPanel، والرابط بشاشة النجاح بـShoppingOverlay.
 - 1.10.14: عروض الأسعار: worker/quotes.ts (جدول price_quotes) ومسارات /api/admin/orders/quotes، وتبويب app/admin/QuotesPanel.tsx؛ التحويل لطلب عبر createManualOrder.
 - 1.10.13: صفحة البحث بتستعمل /api/catalog/results (resultsView) مع مهلة 12 ثانية وزر إعادة؛ readPublicCatalog بيحفظ البيانات العامة 20 ثانية.

@@ -26,6 +26,8 @@ export type Variant = {
   stock: number;
   price?: number;
   wholesale?: number;
+  /** 1.10.16: the variant's own cost, admin only; empty means the product's cost. */
+  purchasePrice?: number;
   image?: string;
   images?: string[];
 };

@@ -31,7 +31,7 @@ const collections:Record<string,(products:Product[])=>Product[]>={
 export function publicCatalog(data:CatalogResponse):CatalogResponse{
  return {...data,products:data.products.map(product=>{
   const copy:Record<string,unknown>={...product};delete copy.purchasePrice;delete copy.wholesale;delete copy.suppliers;
-  if(product.variants)copy.variants=product.variants.map(variant=>{const item:Record<string,unknown>={...variant};delete item.wholesale;return item});
+  if(product.variants)copy.variants=product.variants.map(variant=>{const item:Record<string,unknown>={...variant};delete item.wholesale;delete item.purchasePrice;return item});
   return copy as unknown as Product;
  })};
 }
