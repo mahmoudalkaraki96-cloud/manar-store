@@ -684,7 +684,7 @@ async function readCatalog(env: Env, includeInactive = false) {
     env.DB.prepare(`SELECT p.*, c.name AS category_name, pc.name AS parent_category_name FROM products p LEFT JOIN categories c ON c.id = p.category_id LEFT JOIN categories pc ON pc.id = c.parent_id ${productWhere} ORDER BY p.created_at DESC, p.id DESC`).all(),
     env.DB.prepare("SELECT id, product_id, name, display_type, sort_order FROM product_options ORDER BY sort_order, id").all(),
     env.DB.prepare("SELECT id, option_id, value, color_hex, sort_order, translations FROM product_option_values ORDER BY sort_order, id").all(),
-    env.DB.prepare("SELECT id, product_id, sku, price_agorot, wholesale_price_agorot, stock_quantity, active FROM product_variants ORDER BY id").all(),
+    env.DB.prepare("SELECT id, product_id, sku, price_agorot, wholesale_price_agorot, purchase_price_agorot, stock_quantity, active FROM product_variants ORDER BY id").all(),
     env.DB.prepare("SELECT variant_id, option_value_id FROM variant_option_values").all(),
     env.DB.prepare("SELECT id, product_id, variant_id, media_type, url, alt_text, sort_order, is_primary FROM product_media ORDER BY is_primary DESC, sort_order, id").all(),
     env.DB.prepare("SELECT product_id, keyword FROM product_keywords ORDER BY keyword").all(),
@@ -746,12 +746,14 @@ async function readCatalog(env: Env, includeInactive = false) {
     const option = optionsByProduct.get(id)?.[0];
     const optionValues = option ? valuesByOption.get(Number(option.id)) || [] : [];
     const optionValueById = new Map(optionValues.map(item => [Number(item.id), item]));
-    const productVariants = (variantsByProduct.get(id) || []).filter((variant) => includeInactive || Boolean(variant.active)).map((variant) => {
+    // 1.10.16: variants keep their ids across saves, so the editor's order comes from the option values.
+    const variantOrder = (variant: Record<string, unknown>) => Number(optionValueById.get(Number(linksByVariant.get(Number(variant.id))?.[0]?.option_value_id))?.sort_order ?? 1e9);
+    const productVariants = (variantsByProduct.get(id) || []).filter((variant) => includeInactive || Boolean(variant.active)).sort((a, b) => variantOrder(a) - variantOrder(b) || Number(a.id) - Number(b.id)).map((variant) => {
       const link = linksByVariant.get(Number(variant.id))?.[0];
       const value = optionValueById.get(Number(link?.option_value_id));
       const variantImages = productMedia.filter((item) => Number(item.variant_id) === Number(variant.id) && item.media_type === "image").map((item) => String(item.url));
       const original=Number(variant.price_agorot ?? base),discounted=displayPrice(original);
-      return { id: Number(variant.id), translations: readTranslations(value?.translations), oldPrice:discounted<original?original/100:undefined, name: String(value?.value || variant.sku || "خيار"), sku: String(variant.sku || ""), displayType: String(option?.display_type || "text"), color: value?.color_hex ? String(value.color_hex) : undefined, stock: Number(variant.stock_quantity), price: discounted<original ? discounted/100 : amount(variant.price_agorot as number | null), wholesale: amount(variant.wholesale_price_agorot as number | null), image: variantImages[0], images: variantImages };
+      return { id: Number(variant.id), translations: readTranslations(value?.translations), oldPrice:discounted<original?original/100:undefined, name: String(value?.value || variant.sku || "خيار"), sku: String(variant.sku || ""), displayType: String(option?.display_type || "text"), color: value?.color_hex ? String(value.color_hex) : undefined, stock: Number(variant.stock_quantity), price: discounted<original ? discounted/100 : amount(variant.price_agorot as number | null), wholesale: amount(variant.wholesale_price_agorot as number | null), ...(includeInactive?{purchasePrice: amount(variant.purchase_price_agorot as number | null)}:{}), image: variantImages[0], images: variantImages };
     });
     const inStock = !inventoryEnabled || (productVariants.length > 0 ? productVariants.some((item) => item.stock > 0) : Number(row.stock_quantity) > 0);
     return {
@@ -848,10 +850,11 @@ async function saveProduct(request: Request, env: Env, id?: number) {
   if (id) {
     await env.DB.prepare("UPDATE products SET item_number=?, category_id=?, name=?, slug=?, description=?, specifications=?, price_agorot=?, wholesale_price_agorot=?, purchase_price_agorot=?, stock_quantity=?, active=?, featured=?, offer_price_agorot=?, updated_at=? WHERE id=?")
       .bind(itemNumber, categoryId, name, slug, asOptionalText(body.description), asOptionalText(body.specifications), agorot(body.price), nullableAgorot(body.wholesale), nullableAgorot(body.purchasePrice), Number(body.stock || 0), asBoolean(body.active) ? 1 : 0, asBoolean(body.featured) ? 1 : 0, nullableAgorot(body.oldPrice), now, id).run();
+    // 1.10.16: variants are kept (updated in place below) so their ids, costs and order links survive a save.
     await env.DB.batch([
       env.DB.prepare("DELETE FROM product_keywords WHERE product_id=?").bind(id),
+      env.DB.prepare("DELETE FROM variant_option_values WHERE variant_id IN (SELECT id FROM product_variants WHERE product_id=?)").bind(id),
       env.DB.prepare("DELETE FROM product_options WHERE product_id=?").bind(id),
-      env.DB.prepare("DELETE FROM product_variants WHERE product_id=?").bind(id),
       env.DB.prepare("DELETE FROM product_media WHERE product_id=?").bind(id),
       env.DB.prepare("DELETE FROM product_custom_fields WHERE product_id=?").bind(id),
     ]);
@@ -871,6 +874,9 @@ async function saveProduct(request: Request, env: Env, id?: number) {
   if (media.length) await env.DB.batch(media.map((item, index) => env.DB.prepare("INSERT INTO product_media (product_id,variant_id,media_type,url,alt_text,sort_order,is_primary,created_at,updated_at) VALUES (?,NULL,?,?,?,?,?,?,?)").bind(productId, item.type === "video" ? "video" : "image", asText(item.url), asOptionalText(item.altText), index, index === 0 && item.type !== "video" ? 1 : 0, now, now)));
   const variants = Array.isArray(body.variants) ? body.variants as Array<Record<string, unknown>> : [];
   let savedVariantImages = 0;
+  // An id is reused only when it is one of this product's own variants, and only once.
+  const ownVariantIds = id ? new Set(((await env.DB.prepare("SELECT id FROM product_variants WHERE product_id=?").bind(productId).all<{id:number}>()).results).map(row => Number(row.id))) : new Set<number>();
+  const keptVariantIds = new Set<number>();
   if (variants.length) {
     const displayType = variants.some((variant) => variant.displayType === "color") ? "color" : "text";
     const optionResult = await env.DB.prepare("INSERT INTO product_options (product_id,name,display_type,sort_order) VALUES (?,?,?,0)").bind(productId, asText(body.variantName) || "الخيار", displayType).run();
@@ -878,8 +884,16 @@ async function saveProduct(request: Request, env: Env, id?: number) {
     for (let index = 0; index < variants.length; index += 1) {
       const variant = variants[index];
       const valueResult = await env.DB.prepare("INSERT INTO product_option_values (option_id,value,color_hex,sort_order,translations) VALUES (?,?,?,?,?)").bind(optionId, asText(variant.name), asOptionalText(variant.color), index, writeTranslations(variant.translations, "{}", languageCodes)).run();
-      const variantResult = await env.DB.prepare("INSERT INTO product_variants (product_id,sku,price_agorot,wholesale_price_agorot,stock_quantity,active,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)").bind(productId, asOptionalText(variant.sku), nullableAgorot(variant.price), nullableAgorot(variant.wholesale), Number(variant.stock || 0), 1, now, now).run();
-      const variantId = Number(variantResult.meta.last_row_id);
+      const existingId = Number(variant.id);
+      let variantId: number;
+      if (ownVariantIds.has(existingId) && !keptVariantIds.has(existingId)) {
+        await env.DB.prepare("UPDATE product_variants SET sku=?,price_agorot=?,wholesale_price_agorot=?,purchase_price_agorot=?,stock_quantity=?,active=1,updated_at=? WHERE id=? AND product_id=?").bind(asOptionalText(variant.sku), nullableAgorot(variant.price), nullableAgorot(variant.wholesale), nullableAgorot(variant.purchasePrice), Number(variant.stock || 0), now, existingId, productId).run();
+        variantId = existingId;
+      } else {
+        const variantResult = await env.DB.prepare("INSERT INTO product_variants (product_id,sku,price_agorot,wholesale_price_agorot,purchase_price_agorot,stock_quantity,active,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)").bind(productId, asOptionalText(variant.sku), nullableAgorot(variant.price), nullableAgorot(variant.wholesale), nullableAgorot(variant.purchasePrice), Number(variant.stock || 0), 1, now, now).run();
+        variantId = Number(variantResult.meta.last_row_id);
+      }
+      keptVariantIds.add(variantId);
       await env.DB.prepare("INSERT INTO variant_option_values (variant_id,option_value_id) VALUES (?,?)").bind(variantId, Number(valueResult.meta.last_row_id)).run();
       const variantImages = [...new Set(Array.isArray(variant.images) ? variant.images.map(asText).filter(Boolean) : asText(variant.image) ? [asText(variant.image)] : [])];
       if (variantImages.length) {
@@ -888,6 +902,9 @@ async function saveProduct(request: Request, env: Env, id?: number) {
       }
     }
   }
+  // Variants the admin removed go now; old order lines keep their text and lose only the link, as before.
+  const removedVariantIds = [...ownVariantIds].filter(variantId => !keptVariantIds.has(variantId));
+  if (removedVariantIds.length) await env.DB.batch(removedVariantIds.map(variantId => env.DB.prepare("DELETE FROM product_variants WHERE id=? AND product_id=?").bind(variantId, productId)));
   if (body.companions !== undefined) await saveCompanions(env.DB, productId, body.companions, body.companionsBothWays !== false);
   return json({ ok: true, id: productId, itemNumber, savedVariantImages });
 }
@@ -929,7 +946,39 @@ async function savePurchase(request:Request,env:Env,id?:number){const body=await
 
 async function postPurchase(env:Env,id:number){const purchase=await env.DB.prepare("SELECT status FROM purchases WHERE id=? AND deleted_at IS NULL").bind(id).first<{status:string}>();if(!purchase)return json({error:"الفاتورة غير موجودة"},{status:404});if(purchase.status!=="draft")return json({error:"تم ترحيل هذه الفاتورة مسبقاً"},{status:409});const items=await env.DB.prepare("SELECT product_id,variant_id,quantity,unit_cost_agorot FROM purchase_items WHERE purchase_id=?").bind(id).all(),now=Date.now(),statements:D1PreparedStatement[]=[];for(const item of items.results as Array<Record<string,unknown>>){if(item.variant_id!=null)statements.push(env.DB.prepare("UPDATE product_variants SET stock_quantity=stock_quantity+?,purchase_price_agorot=?,updated_at=? WHERE id=?").bind(Number(item.quantity),Number(item.unit_cost_agorot),now,Number(item.variant_id)));else statements.push(env.DB.prepare("UPDATE products SET stock_quantity=stock_quantity+?,purchase_price_agorot=?,updated_at=? WHERE id=?").bind(Number(item.quantity),Number(item.unit_cost_agorot),now,Number(item.product_id)))}statements.push(env.DB.prepare("UPDATE purchases SET status='posted',updated_at=? WHERE id=?").bind(now,id));await env.DB.batch(statements);return json({ok:true});}
 
-async function importProducts(request:Request,env:Env){const body=await parseJson(request),rows=Array.isArray(body.rows)?body.rows as Array<Record<string,unknown>>:[];if(!rows.length||rows.length>2000)return json({error:"الملف فارغ أو يتجاوز 2000 صنف"},{status:400});let created=0,updated=0;for(const row of rows){const name=asText(row.name),categoryNumber=Number(row.categoryNumber),price=Number(row.price),itemNumber=Number(row.itemNumber);if(!name||!categoryNumber||!Number.isFinite(price))continue;const category=await env.DB.prepare("SELECT id FROM categories WHERE category_number=?").bind(categoryNumber).first<{id:number}>();if(!category)continue;const existing=itemNumber?await env.DB.prepare("SELECT id FROM products WHERE item_number=? AND deleted_at IS NULL").bind(itemNumber).first<{id:number}>():null;const payload=new Request(request.url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({itemNumber,name,categoryId:category.id,price,wholesale:row.wholesale,purchasePrice:row.purchasePrice,stock:Number(row.stock||0),keywords:row.keywords,description:row.description,active:true,featured:false,variants:[],media:[]})});await saveProduct(payload,env,existing?.id);if(existing)updated++;else created++}return json({ok:true,created,updated});}
+async function importProducts(request:Request,env:Env){
+  const body=await parseJson(request),rows=Array.isArray(body.rows)?body.rows as Array<Record<string,unknown>>:[];
+  if(!rows.length||rows.length>20000)return json({error:"الملف فارغ أو يتجاوز 20000 سطر"},{status:400});
+  let created=0,updated=0,variantsUpdated=0,skipped=0;const now=Date.now();
+  for(const row of rows){
+    const itemNumber=Number(row.itemNumber),variantId=Number(row.variantId);
+    // 1.10.16: a variant row changes that variant's prices, cost and stock, and only when it belongs to the item number.
+    if(variantId){
+      const owned=itemNumber?await env.DB.prepare("SELECT v.id FROM product_variants v JOIN products p ON p.id=v.product_id WHERE v.id=? AND p.item_number=? AND p.deleted_at IS NULL").bind(variantId,itemNumber).first<{id:number}>():null;
+      if(!owned){skipped++;continue}
+      const stock=row.stock===""||row.stock==null?null:Number(row.stock);
+      await env.DB.prepare("UPDATE product_variants SET price_agorot=?,wholesale_price_agorot=?,purchase_price_agorot=?,stock_quantity=COALESCE(?,stock_quantity),updated_at=? WHERE id=?").bind(nullableAgorot(row.price),nullableAgorot(row.wholesale),nullableAgorot(row.purchasePrice),stock!=null&&Number.isFinite(stock)?Math.max(0,Math.round(stock)):null,now,variantId).run();
+      variantsUpdated++;continue;
+    }
+    const name=asText(row.name),categoryNumber=Number(row.categoryNumber),price=Number(row.price);
+    if(!name||!categoryNumber||!Number.isFinite(price)){skipped++;continue}
+    const category=await env.DB.prepare("SELECT id FROM categories WHERE category_number=?").bind(categoryNumber).first<{id:number}>();if(!category){skipped++;continue}
+    const existing=itemNumber?await env.DB.prepare("SELECT id FROM products WHERE item_number=? AND deleted_at IS NULL").bind(itemNumber).first<{id:number}>():null;
+    if(existing){
+      // An existing product keeps its variants, pictures, options and settings; only the columns in the file change.
+      const keywords=asText(row.keywords).split(/[،,\n]+/).map(value=>value.trim()).filter(Boolean);
+      await env.DB.batch([
+        env.DB.prepare("UPDATE products SET name=?,category_id=?,price_agorot=?,wholesale_price_agorot=?,purchase_price_agorot=?,stock_quantity=?,description=?,updated_at=? WHERE id=?").bind(name,category.id,agorot(price),nullableAgorot(row.wholesale),nullableAgorot(row.purchasePrice),Number(row.stock||0),asOptionalText(row.description),now,existing.id),
+        env.DB.prepare("DELETE FROM product_keywords WHERE product_id=?").bind(existing.id),
+        ...keywords.map(keyword=>env.DB.prepare("INSERT INTO product_keywords (product_id,keyword) VALUES (?,?)").bind(existing.id,keyword)),
+      ]);
+      updated++;continue;
+    }
+    const payload=new Request(request.url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({itemNumber,name,categoryId:category.id,price,wholesale:row.wholesale,purchasePrice:row.purchasePrice,stock:Number(row.stock||0),keywords:row.keywords,description:row.description,active:true,featured:false,variants:[],media:[]})});
+    await saveProduct(payload,env);created++;
+  }
+  return json({ok:true,created,updated,variantsUpdated,skipped});
+}
 
 
 function isImportedErrorName(value: unknown): boolean {
