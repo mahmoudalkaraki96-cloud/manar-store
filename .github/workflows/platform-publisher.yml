@@ -4,10 +4,14 @@ on:
     inputs:
       operation:
         type: choice
-        options: [prepare-release, inspect, setup, upgrade-audit, upgrade-prepare, configure-rokon-owner]
+        options: [prepare-release, prepare-and-publish, publish-release, inspect, setup, upgrade-audit, upgrade-prepare, configure-rokon-owner]
         default: inspect
+      stores:
+        description: Stores to publish to (all, or ids separated by commas)
+        type: string
+        default: all
   pull_request:
-    paths: ['platform/control/**', 'platform/runner/**', 'scripts/platform-publish*', 'scripts/platform-account*', 'scripts/platform-theme*', 'tests/platform-publish*', 'tests/platform-accounts*', 'tests/platform-themes*', '.github/workflows/platform-publisher.yml']
+    paths: ['platform/control/**', 'platform/runner/**', 'scripts/platform-publish*', 'scripts/platform-account*', 'scripts/platform-theme*', 'tests/platform-publish*', 'tests/platform-accounts*', 'tests/platform-themes*', 'tests/console-login*', '.github/workflows/platform-publisher.yml']
 permissions:
   contents: read
 concurrency:
@@ -16,7 +20,7 @@ concurrency:
 jobs:
   publisher:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,19 +28,27 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: node --test tests/platform-console.test.cjs tests/platform-publishing.test.cjs tests/platform-publish-engine.test.mjs tests/platform-unified-schema.test.mjs tests/platform-accounts.test.cjs tests/platform-themes.test.cjs
+      - run: node --test tests/platform-console.test.cjs tests/platform-publishing.test.cjs tests/platform-publish-engine.test.mjs tests/platform-unified-schema.test.mjs tests/platform-accounts.test.cjs tests/platform-themes.test.cjs tests/platform-publish-release.test.mjs tests/console-login.test.cjs
       - run: npx tsc --noEmit --strict --target ES2022 --module ESNext --moduleResolution bundler --lib ES2022,DOM --skipLibCheck platform/control/worker.ts
       - name: Build the reviewed shared runtime once
-        if: inputs.operation == 'prepare-release'
+        if: inputs.operation == 'prepare-release' || inputs.operation == 'prepare-and-publish'
         run: |
           test "$GITHUB_REF" = "refs/heads/main"
           test -s VERSION
           npm run build
       - name: Store private artifacts and certify independent resources
-        if: inputs.operation == 'prepare-release'
+        if: inputs.operation == 'prepare-release' || inputs.operation == 'prepare-and-publish'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: node scripts/platform-publish-prepare.mjs
+      - name: Publish the ready release to the stores (same checks as the console)
+        if: inputs.operation == 'prepare-and-publish' || inputs.operation == 'publish-release'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PUBLISH_STORES: ${{ inputs.stores }}
+        run: |
+          test "$GITHUB_REF" = "refs/heads/main"
+          node scripts/platform-publish-release.mjs
 
       - name: Inspect publishing access
         if: inputs.operation == 'inspect'
