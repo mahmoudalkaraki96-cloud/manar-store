@@ -5,19 +5,25 @@ import {groupProvisioningJobs} from "./job-history";
 import {previewIdentity} from '../../worker/preview-access';
 import {storeDraft,publicRecord,resourceNames} from './model';
 import {html} from './ui';
+import {consoleAuthApi,sessionIdentity} from './console-auth';
+import {loginHtml} from './console-auth-ui';
 import {licenseDates} from './operations';
 interface Statement{bind(...values:unknown[]):Statement;all<T=Record<string,unknown>>():Promise<{results:T[]}>;first<T=Record<string,unknown>>():Promise<T|null>;run():Promise<{meta:{changes?:number}}>}
 interface Env{PLATFORM_DB:{prepare(sql:string):Statement;batch(statements:Statement[]):Promise<unknown[]>};PREVIEW_ACCESS_TEAM?:string;PREVIEW_ACCESS_AUD?:string;PREVIEW_ALLOWED_EMAILS?:string;PLATFORM_VERSION?:string;PLATFORM_RELEASE_BUILD_HOOK?:string}
 const json=(body:unknown,status=200)=>Response.json(body,{status,headers:{'cache-control':'no-store','x-content-type-options':'nosniff','x-robots-tag':'noindex, nofollow'}});
 async function body(request:Request){const raw=await request.text();if(raw.length>6000)throw Error('الطلب أكبر من المسموح.');const value=JSON.parse(raw);if(!value||Array.isArray(value)||typeof value!=='object')throw Error('بيانات غير صالحة.');return value as Record<string,unknown>}
 const audit=(env:Env,actor:string,action:string,id:string,details:unknown={})=>env.PLATFORM_DB.prepare('INSERT INTO platform_audit(id,actor,action,store_id,details_json,created_at) VALUES(?,?,?,?,?,?)').bind(crypto.randomUUID(),actor,action,id,JSON.stringify(details),Date.now());
+const pageHeaders={'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-robots-tag':'noindex, nofollow','x-frame-options':'DENY','referrer-policy':'no-referrer','content-security-policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"};
 export default {async fetch(request:Request,env:Env):Promise<Response>{
- const url=new URL(request.url),actor=await previewIdentity(request,env);
- if(!actor)return json({error:'هذه لوحة خاصة بمالك المنصة. سجّل الدخول باستخدام Cloudflare.'},401);
+ const url=new URL(request.url),session=env.PLATFORM_DB?await sessionIdentity(request,env):null,actor=session||await previewIdentity(request,env);
+ /* 1.10.19: own sign-in page (username and password); Cloudflare Access still works until the owner removes it. */
+ if(request.method==='GET'&&url.pathname==='/login'){if(session)return Response.redirect(url.origin+'/',302);return new Response(loginHtml,{headers:pageHeaders})}
+ if(env.PLATFORM_DB){const auth=await consoleAuthApi(request,env,actor);if(auth)return auth}
+ if(!actor){if(request.method==='GET'&&url.pathname==='/')return Response.redirect(url.origin+'/login',302);return json({error:'هذه لوحة خاصة بمالك المنصة. سجّل الدخول.'},401)}
  if(!env.PLATFORM_DB)return json({error:'قاعدة إدارة المنصة غير مربوطة بعد.'},503);
  try{
  if(!['GET','HEAD'].includes(request.method)&&(request.headers.get('origin')!==url.origin||request.headers.get('sec-fetch-site')==='cross-site'))return json({error:'مصدر الطلب غير مسموح.'},403);
- if(request.method==='GET'&&url.pathname==='/')return new Response(html,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-robots-tag':'noindex, nofollow','x-frame-options':'DENY','referrer-policy':'no-referrer','content-security-policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"}});
+ if(request.method==='GET'&&url.pathname==='/')return new Response(html,{headers:pageHeaders});
  if(/^\/api\/stores\/[a-z0-9-]+\/admin-accounts/.test(url.pathname))return accountsApi(request,env,actor);
  if(/^\/api\/stores\/[a-z0-9-]+\/theme(?:\/|$)/.test(url.pathname))return themesApi(request,env,actor);
  if(url.pathname.startsWith('/api/releases'))return publishingApi(request,env,actor);

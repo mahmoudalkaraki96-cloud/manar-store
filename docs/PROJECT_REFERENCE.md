@@ -71,6 +71,7 @@
 - الزوار والمشاهدات.
 - الموردون والمشتريات.
 - صفحة الطلب الخاصة: جدول order_tracking_keys (1.10.6) من worker/order-page.ts، الصفحة app/order/[key]/page.tsx، والرابط بالإدارة من profile.publicOrigin.
+- 1.10.19: النشر من GitHub بـscripts/platform-publish-release.mjs (عمليات prepare-and-publish وpublish-release)، ودخول لوحة المنصة باسم مستخدم وكلمة سر بـplatform/control/console-auth.ts.
 - 1.10.18: قفل التمرير للنوافذ بـapp/page-scroll.ts (lockPageScroll، بدون تثبيت body)، وتصحيح مكان شريط السلة وهيدر الإدارة على الآيفون بـ--vv-bottom-gap/--vv-top-gap.
 - 1.10.17: عدد القطع المباعة بصفحة المنتج: SOLD_COUNT_SQL بـworker/index.ts (حالة product بـcatalogViewResponse) وsoldCount بـapp/product/[id]/page.tsx.
 - 1.10.16: تكلفة لكل متغير (product_variants.purchase_price_agorot) بمحرر المنتج؛ saveProduct بيعدّل المتغيرات مكانها بدل الحذف (أرقامها ثابتة)؛ importProducts ما بيلمس متغيرات وصور المنتج الموجود، وأسطر variant_id بالـCSV بتعدّل المتغير.
