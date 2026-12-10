@@ -18,13 +18,14 @@ import {validateStoreProfile,trackingAllowed,googleAnalyticsHead as configuredGo
 import {readCustomerLedger,createLedgerCustomer,linkCustomerOrder,recordCustomerPayment,LedgerError} from "./customer-ledger";
 import {cartDiscount, discountRules, saveDiscount} from "./discounts";
 import {adminRequest} from './admin-request';
+import {readLicense,closedStorePage,READ_ONLY_MESSAGE} from './store-license';
 import {archiveOrder} from './admin-order-lifecycle';
 import {customerAccountAdmin} from './customer-admin-auth';
 import {currentActor,cloudflareLogin,hashPassword as adminHashPassword,jsonBody as adminJsonBody,SecurityError} from './admin-security';
 import {previewThemeId,setHtmlTheme,storeThemeCss,themeFontLink,withPreview,type ThemeSettings} from "../shared/store-theme";
 import {persistShippingZones,ShippingZoneError} from "./shipping-zones";
 import {loadStoreLanguages,saveStoreLanguages,translatableCodes,mergeTranslations,applyDocumentLanguage,manifestLanguage,setHtmlLanguage} from "./store-languages";
-import {StoreLanguageError,validateStoreLanguages,enabledLanguages,sourceLanguage,languageTag} from "../shared/store-languages";
+import {StoreLanguageError,validateStoreLanguages,enabledLanguages,sourceLanguage,languageTag,defaultLanguage} from "../shared/store-languages";
 import {loadUiTexts,saveUiTexts} from "./ui-texts";
 import {loadCompanions,saveCompanions} from "./product-companions";
 import {ensureTrackingSchema,keyForShortCode,newShortCode,newTrackingKey,readOrderPage,shortCodes,shortOrderPath,trackingKeys} from "./order-page";
@@ -1564,6 +1565,24 @@ const worker = {
     if(url.pathname==="/_store/favicon")return storeIconResponse(request,env.DB);
     if(request.method==="GET"&&!url.pathname.startsWith("/media/")&&/\.(?:webp|png|jpe?g|gif|svg)$/i.test(url.pathname)){const asset=await storeAssetResponse(env.MEDIA,url.pathname);if(asset)return asset;}
     const isAdminPath = url.pathname === "/admin" || url.pathname.startsWith("/admin/");
+    // 1.11.0: license and closing from the platform. A closed store shows one page to visitors; its admin stays readable, saving is blocked.
+    if(env.APP_SURFACE==="storefront"||env.APP_SURFACE==="admin"){
+      const license=await readLicense(env.DB);
+      if(env.APP_SURFACE==="admin"&&url.pathname==="/api/admin/store-license"&&request.method==="GET"){
+        if(!await currentActor(request,env))return json({error:"سجّل الدخول إلى لوحة الإدارة"},{status:401,headers:{"cache-control":"no-store"}});
+        return json(license,{headers:{"cache-control":"no-store"}});
+      }
+      if(license.state==="closed"){
+        if(env.APP_SURFACE==="admin"&&url.pathname.startsWith("/api/admin/")&&!["GET","HEAD"].includes(request.method)&&!url.pathname.startsWith("/api/admin/auth/"))return json({error:READ_ONLY_MESSAGE,storeClosed:true},{status:423,headers:{"cache-control":"no-store"}});
+        if(env.APP_SURFACE==="storefront"&&!["/robots.txt","/manifest.webmanifest"].includes(url.pathname)){
+          const closedHeaders={"cache-control":"no-store","retry-after":"3600","x-robots-tag":"noindex"};
+          if(url.pathname.startsWith("/api/"))return json({error:"المتجر مغلق مؤقتاً",storeClosed:true},{status:503,headers:closedHeaders});
+          let name="";try{const row=await env.DB.prepare("SELECT site_name_ar,store_name FROM store_settings WHERE id=1").first<{site_name_ar:string|null;store_name:string|null}>();name=String(row?.site_name_ar||row?.store_name||"")}catch{}
+          const language=defaultLanguage(await loadStoreLanguages(env.DB));
+          return new Response(setHtmlLanguage(closedStorePage(name,language.code),languageTag(language.code),language.dir),{status:503,headers:{...closedHeaders,"content-type":"text/html; charset=utf-8"}});
+        }
+      }
+    }
 
     if (env.APP_SURFACE === "admin" && url.pathname === "/robots.txt") {
       return new Response("User-agent: *\nDisallow: /\n", {

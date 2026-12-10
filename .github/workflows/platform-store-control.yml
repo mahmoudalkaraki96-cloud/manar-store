@@ -1,0 +1,59 @@
+name: Platform store control (licenses, closing, new stores)
+# 1.11.0: copies license end dates and open/closed choices from the platform console into each store,
+# and prepares a store that was opened from the console. Every few minutes; nothing is done when nothing changed.
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: platform-store-control
+  cancel-in-progress: false
+jobs:
+  control:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      prepare: ${{ steps.sync.outputs.prepare }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Apply licenses and closing to the stores
+        id: sync
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node scripts/platform-store-control.mjs
+  prepare:
+    needs: control
+    if: always() && needs.control.outputs.prepare == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: platform-console-provision
+      cancel-in-progress: false
+    env:
+      CLOUDFLARE_ACCOUNT_ID: 008c61df8c322c27b8d1c1137922e328
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve reviewed runtime
+        id: runtime
+        run: node -e "const fs=require('fs'),r=JSON.parse(fs.readFileSync('platform/runtime-release.json'));if(r.reviewed!==true||!(/^[a-f0-9]{40}$/.test(r.revision)))throw Error('Unreviewed runtime');fs.appendFileSync(process.env.GITHUB_OUTPUT,'revision='+r.revision+'\n')"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.runtime.outputs.revision }}
+          path: runtime
+      - name: Build reviewed generic runtime
+        working-directory: runtime
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+      - name: Prepare queued independent store
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node scripts/platform-provision.mjs prepare

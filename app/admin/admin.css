@@ -723,3 +723,7 @@ button.cartItemName{color:var(--admin-accent,#11816b)}button.cartItemName:hover{
 .adminRedesign .companionRemove:hover{background:#fdecec;color:#c62828}
 .adminRedesign .companionBoth{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:14px;font-size:13.5px;cursor:pointer}
 .adminRedesign .companionBoth small{color:var(--admin-muted);font-size:12px}
+
+/* 1.11.0: license notice from the platform */
+.storeLicenseBanner{position:relative;z-index:30;padding:11px 16px;font-size:14px;line-height:1.8;text-align:center;font-family:inherit}.storeLicenseBanner.warning{background:#fff4d6;color:#7a5200;border-bottom:1px solid #f1d58c}.storeLicenseBanner.danger{background:#fdecea;color:#8f2420;border-bottom:1px solid #f2c4c0}
+@media(max-width:800px){.storeLicenseBanner{margin-top:calc(var(--admin-toolbar-height,56px) + env(safe-area-inset-top));font-size:13px;padding:9px 12px}}
