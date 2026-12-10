@@ -2,6 +2,7 @@ import "./admin.css";
 import "./admin-responsive.css";
 import "./live-activity.css";
 import type {Metadata} from "next";
+import StoreLicenseBanner from "./StoreLicenseBanner";
 
 export const metadata:Metadata={
  title:"لوحة إدارة المتجر",
@@ -16,5 +17,5 @@ export const metadata:Metadata={
  robots:{index:false,follow:false}
 };
 
-export default function AdminLayout({children}:{children:React.ReactNode}){return children}
+export default function AdminLayout({children}:{children:React.ReactNode}){return <><StoreLicenseBanner/>{children}</>}
 

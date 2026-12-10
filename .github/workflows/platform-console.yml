@@ -11,7 +11,7 @@ on:
   schedule:
     - cron: '17 1 * * *'
   pull_request:
-    paths: ['platform/control/**', 'scripts/platform-provision.mjs', 'scripts/platform-cloudflare.mjs', 'tests/platform-console.test.cjs', '.github/workflows/platform-console.yml']
+    paths: ['platform/control/**', 'scripts/platform-provision.mjs', 'scripts/platform-cloudflare.mjs', 'tests/platform-console.test.cjs', 'tests/platform-store-control.test.cjs', 'scripts/platform-store-control.mjs', 'worker/store-license.ts', '.github/workflows/platform-console.yml', '.github/workflows/platform-store-control.yml']
 permissions:
   contents: read
 concurrency:
@@ -51,7 +51,7 @@ jobs:
       - if: github.event_name == 'pull_request' || inputs.operation == 'bootstrap' || steps.plan.outputs.needed == 'true'
         run: npm ci --ignore-scripts --no-audit --no-fund
       - if: github.event_name == 'pull_request' || inputs.operation == 'bootstrap' || steps.plan.outputs.needed == 'true'
-        run: node --test tests/platform-console.test.cjs
+        run: node --test tests/platform-console.test.cjs tests/platform-store-control.test.cjs
       - if: github.event_name == 'pull_request' || inputs.operation == 'bootstrap' || steps.plan.outputs.needed == 'true'
         run: npx tsc --noEmit --strict --target ES2022 --module ESNext --moduleResolution bundler --lib ES2022,DOM --skipLibCheck platform/control/worker.ts
       - name: Bootstrap control database

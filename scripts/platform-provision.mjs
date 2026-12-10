@@ -16,6 +16,7 @@ async function bootstrap(){
  const accounts=path.join(ROOT,'platform/control/accounts-schema.sql');if(fs.existsSync(accounts))await client.query(resource.databaseId,fs.readFileSync(accounts,'utf8'));
  const themes=path.join(ROOT,'platform/control/themes-schema.sql');if(fs.existsSync(themes))await client.query(resource.databaseId,fs.readFileSync(themes,'utf8'));
  const auth=path.join(ROOT,'platform/control/auth-schema.sql');if(fs.existsSync(auth))await client.query(resource.databaseId,fs.readFileSync(auth,'utf8'));
+ const control=path.join(ROOT,'platform/control/stores-schema.sql');if(fs.existsSync(control))await client.query(resource.databaseId,fs.readFileSync(control,'utf8'));
  const publishing=path.join(ROOT,'platform/control/publishing-schema.sql');if(fs.existsSync(publishing))await client.query(resource.databaseId,fs.readFileSync(publishing,'utf8'));
  const registry=JSON.parse(fs.readFileSync(path.join(ROOT,'platform/stores.json'),'utf8'));
  for(const store of registry.stores){const now=Date.now(),owned={databaseName:store.database.name,databaseId:store.database.id,mediaBucket:store.mediaBucket,storefrontUrl:store.storefrontUrl,adminUrl:store.adminUrl};await client.query(resource.databaseId,"INSERT OR IGNORE INTO platform_stores(id,name_ar,status,resources_json,management_mode,created_at,updated_at) VALUES(?,?,'active',?,'external',?,?)",[store.id,store.name,JSON.stringify(owned),now,now])}
