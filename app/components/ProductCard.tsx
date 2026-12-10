@@ -9,6 +9,7 @@ import {cachedStoreSettings,type StoreSettings} from "../storefront-types";
 import {parseWatermark} from "../watermark-config";
 import {productThumbnail} from "../image-utils";
 import {toggleFavorite,useFavorites} from "../favorites-storage";
+import {lockPageScroll} from "../page-scroll";
 
 type WatermarkStyle=CSSProperties&{"--wm-size":string};
 const cardChoiceLimit=5;
@@ -20,7 +21,7 @@ function VariantPicker({p,wholesale,onClose,onConfirm}:{p:Product;wholesale:bool
  const {money,t,language,sourceCode}=useStoreLanguage();
   const [index,setIndex]=useState<number|null>(null),[qty,setQty]=useState(1),closeRef=useRef(onClose);closeRef.current=onClose;
   const choices=p.variants||[],variant=index===null?undefined:choices[index],price=variantPrice(p,variant,wholesale),image=productImage(p,variant),max=Math.max(1,stockLimit(p,variant)),label=optionTitle(p,language,sourceCode,t("product.option_fallback"));
-  useEffect(()=>{const root=document.documentElement,previous=root.style.overflow;root.style.overflow="hidden";const key=(event:KeyboardEvent)=>{if(event.key==="Escape")closeRef.current()};window.addEventListener("keydown",key);return()=>{root.style.overflow=previous;window.removeEventListener("keydown",key)}},[]);
+  useEffect(()=>{const unlock=lockPageScroll();const key=(event:KeyboardEvent)=>{if(event.key==="Escape")closeRef.current()};window.addEventListener("keydown",key);return()=>{unlock();window.removeEventListener("keydown",key)}},[]);
   useEffect(()=>setQty(current=>Math.min(current,max)),[max]);
   return createPortal(<div className="variantPickerLayer" onClick={onClose}><div className="variantPickerSheet" role="dialog" aria-modal="true" aria-label={t("product.choose_option_for",{label,name:catalogText(p,language,"name")||p.name})} onClick={event=>event.stopPropagation()}>
     <div className="variantPickerHead">{image?<img src={productThumbnail(image,180)} alt="" onError={event=>{if(image&&event.currentTarget.getAttribute("src")!==image)event.currentTarget.src=image}}/>:<i>▧</i>}<div><b>{catalogText(p,language,"name")||p.name}</b><span>{money(price)}</span></div><button type="button" aria-label={t("close")} onClick={onClose}>×</button></div>

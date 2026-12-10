@@ -4,11 +4,13 @@ import {useEffect,useState} from "react";
 import {usePathname} from "next/navigation";
 import {loadCart,type CartLine} from "../cart-storage";
 import {productThumbnail} from "../image-utils";
+import {watchViewportGap} from "../page-scroll";
 
 
 export default function StickyCartBar(){
  const {money,number,t}=useStoreLanguage();
  const pathname=usePathname(),[cart,setCart]=useState<Record<string,CartLine>>({});
+ useEffect(()=>watchViewportGap(),[]);
  useEffect(()=>{const refresh=()=>setCart(loadCart());refresh();window.addEventListener("manar:cart",refresh);window.addEventListener("storage",refresh);window.addEventListener("focus",refresh);return()=>{window.removeEventListener("manar:cart",refresh);window.removeEventListener("storage",refresh);window.removeEventListener("focus",refresh)}},[]);
  const lines=Object.values(cart).filter(line=>Number.isFinite(line.qty)&&line.qty>0&&Number.isFinite(line.price)&&line.price>=0),count=lines.reduce((sum,line)=>sum+line.qty,0),subtotal=lines.reduce((sum,line)=>sum+line.qty*line.price,0);
  if(!count||pathname.startsWith("/admin"))return null;

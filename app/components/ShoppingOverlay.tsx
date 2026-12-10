@@ -15,6 +15,7 @@ import type {CartDiscountQuote} from "../../shared/discounts";
 import CheckoutModal from "./CheckoutModal";
 import {rememberOrder,orderPagePath} from "../order-links";
 import FreeShippingProgress from "./FreeShippingProgress";
+import {lockPageScroll} from "../page-scroll";
 export default function ShoppingOverlay(){const storeDataVersion=useStoreDataVersion();
  const {money,t,language}=useStoreLanguage();
  const productLabel=(product?:Product)=>product?(catalogText(product,language,"name")||product.name):t("product");
@@ -31,21 +32,7 @@ export default function ShoppingOverlay(){const storeDataVersion=useStoreDataVer
  useEffect(()=>{const escape=(event:KeyboardEvent)=>{if(event.key==="Escape"){setCartOpen(false);setFavoritesOpen(false);setCompletedOrder(null)}};window.addEventListener("keydown",escape);return()=>window.removeEventListener("keydown",escape)},[]);
  const favorites=useFavorites(),favoriteProducts=data.products.filter(product=>favorites.includes(product.id));
  const overlayOpen=cartOpen||favoritesOpen||checkoutOpen||completedOrder!==null;
- useEffect(()=>{
-  if(!overlayOpen)return;
-  const body=document.body,root=document.documentElement,scrollY=window.scrollY;
-  const previous={position:body.style.position,top:body.style.top,left:body.style.left,right:body.style.right,width:body.style.width,overflow:body.style.overflow,rootOverflow:root.style.overflow,scrollBehavior:root.style.scrollBehavior};
-  // A fixed body also locks the background on mobile Safari.
-  Object.assign(body.style,{position:"fixed",top:`-${scrollY}px`,left:"0",right:"0",width:"100%",overflow:"hidden"});
-  root.style.overflow="hidden";
-  return()=>{
-   Object.assign(body.style,{position:previous.position,top:previous.top,left:previous.left,right:previous.right,width:previous.width,overflow:previous.overflow});
-   root.style.overflow=previous.rootOverflow;
-   root.style.scrollBehavior="auto";
-   window.scrollTo(0,scrollY);
-   root.style.scrollBehavior=previous.scrollBehavior;
-  };
- },[overlayOpen]);
+ useEffect(()=>overlayOpen?lockPageScroll():undefined,[overlayOpen]);
  useEffect(()=>{
   if(!overlayOpen)return;
   const previous=document.activeElement as HTMLElement|null,background=document.querySelector<HTMLElement>(".storeShell"),wasInert=background?.inert;

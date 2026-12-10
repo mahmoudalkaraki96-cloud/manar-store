@@ -2810,6 +2810,13 @@
 - rooms.css, phone only (max-width:859px): .details becomes a wrapping row — category, then price with the favourite button beside it; quantity label hidden and the input matches the 52px add button; productSectionDivider hidden (the description card has its own heading); smaller margins/padding on gallery, divider lines, variants, share row, description, reviews, policies and related products; related heading on one line.
 - Verified by injecting the CSS on live Rokon (375px): page 2848px → 2517px.
 
+## 2026-12-10 (Asia/Hebron) — IOS-FIXED-BARS / candidate 1.10.18
+- Owner screenshot (iPhone Safari, Rokon): sticky cart bar floated mid-screen; admin mobile header slid up when opening orders. Cause: popups locked scroll by pinning body (position:fixed + top), which leaves iOS Safari with a stale layout viewport.
+- New app/page-scroll.ts: lockPageScroll() (overflow hidden on html/body, nested-safe counter, data-scroll-locked) replaces every body lock (ShoppingOverlay, OrdersPanel, admin editors/menu, CartMetrics, CartCustomization, MobileMenu, ProductCard, product zoom). StoreHeader/StoreRefresh read isPageScrollLocked().
+- watchViewportGap() sets --vv-bottom-gap/--vv-top-gap from visualViewport (ignored when zoomed or keyboard open); .stickyCartBar/.whatsappFloat and mobile .adminAccountBar/admin popups use translate by it.
+- tests/page-scroll-lock.test.cjs (3). Not testable on a physical iPhone here.
+- 1.10.16 and 1.10.17 marked published in docs/VERSIONS.md.
+
 ## 2026-12-09 (Asia/Hebron) — SOLD-COUNT / candidate 1.10.17
 - Owner wants a line on each product page showing how many times it sold. products.order_count exists but is only changed by order edits (not by status changes), so the page uses a live sum instead.
 - worker/index.ts: SOLD_COUNT_SQL (SUM(order_items.quantity), orders not deleted and not cancelled); the product view adds soldCount to its own product only. Product page shows .detailSoldCount under the price when > 0; texts product.sold_count / product.sold_one.

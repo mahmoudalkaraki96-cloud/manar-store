@@ -7,7 +7,7 @@ function component(popup=false,language="AR"){let state=0;const module={exports:
  '../store-language':{useStoreLanguage:()=>({language,sourceCode:'AR',t:(key,vars)=>uiMessages.interfaceText({},key,language,'AR',vars),money:value=>money.formatMoney(value,{currency:'ILS'},language.toLowerCase()),moneyRange:(min,max)=>money.formatMoneyRange(min,max,{currency:'ILS'},language.toLowerCase())})},
  'next/link':({href,children,...props})=>React.createElement('a',{href,...props},children),
  '../storefront-types':{cachedStoreSettings:()=>({})},'../watermark-config':{parseWatermark:()=>({base:'',enabled:false,x:0,y:0,size:0})},
- '../image-utils':{productThumbnail:value=>value||''},'../favorites-storage':{useFavorites:()=>[],toggleFavorite:()=>{}},
+ '../image-utils':{productThumbnail:value=>value||''},'../page-scroll':{lockPageScroll:()=>()=>{}},'../favorites-storage':{useFavorites:()=>[],toggleFavorite:()=>{}},
 };
 if(popup){stubs.react={...React,useState:()=>[state++===0?0:1,()=>{}],useRef:value=>({current:value}),useEffect:()=>{}};stubs['react-dom']={createPortal:node=>node};}
 const source=fs.readFileSync('app/components/ProductCard.tsx','utf8')+'\nexport {VariantPicker};';new Function('require','module','exports','document',ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText)(name=>name in stubs?stubs[name]:require(name),module,module.exports,{body:{}});return module.exports;}

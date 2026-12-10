@@ -18,6 +18,7 @@ import {addCartItem,cartCount as countCart,loadCart} from "../../cart-storage";
 import {trackEcommerce} from "../../analytics";
 import {productThumbnail,productImageSources} from "../../image-utils";
 import {toggleFavorite,useFavorites} from "../../favorites-storage";
+import {lockPageScroll} from "../../page-scroll";
 
 type WatermarkStyle=CSSProperties&{"--wm-size":string};
 
@@ -34,7 +35,7 @@ function ProductDetail({productId}:{productId:string}){const storeDataVersion=us
  if(shownId!==productId){const preview=productPreview(productId);setShownId(productId);setCatalog(preview?.products||[]);if(preview?.categories.length)setCategories(preview.categories);setVariant(undefined);setImageIndex(0);setQty(1);setZoom("");setLoading(!preview);setCustomizations({});setCustomError("");setAdded(false);setShareStatus("");setFailed(false)}
  const refreshCartCount=()=>setCartCount(countCart(loadCart()));
  useEffect(()=>{let active=true;loadProductCatalog(productId).then(data=>{if(!active)return;setCatalog(data.products);setCategories(data.categories)}).catch(()=>{if(active)setFailed(true)}).finally(()=>{if(active)setLoading(false)});setStore(cachedStoreSettings());loadStorefront().then(storefront=>{if(active)setStore(storefront.settings)}).catch(()=>{});refreshCartCount();return()=>{active=false}},[productId,storeDataVersion]);
- useEffect(()=>{document.body.style.overflow=zoom?"hidden":"";return()=>{document.body.style.overflow=""}},[zoom]);
+ useEffect(()=>zoom?lockPageScroll():undefined,[zoom]);
  const product=catalog.find(item=>item.id===Number(productId));
  useEffect(()=>{if(!product)return;trackEcommerce("view_item",{currency:storeCurrency(),value:product.price,items:[{item_id:String(product.id),meta_content_id:String(product.itemNumber),item_name:product.name,item_category:product.category,price:product.price,quantity:1}]})},[product?.id]);
  useEffect(()=>{if(!product)return;const key="manar_product_view_"+product.id,now=Date.now();try{const last=Number(localStorage.getItem(key)||0);if(now-last<30*60*1000)return}catch{}void fetch("/api/products/"+product.id+"/view",{method:"POST",credentials:"same-origin",keepalive:true}).then(response=>{if(response.ok)try{localStorage.setItem(key,String(now))}catch{}}).catch(()=>{})},[product?.id]);

@@ -8,6 +8,7 @@ import {usePathname} from "next/navigation";
 import type {Category} from "../catalog-types";
 import type {StoreSettings} from "../storefront-types";
 import {SocialPills,socialLinks} from "./SocialIcon";
+import {lockPageScroll} from "../page-scroll";
 
 type Props={categories:Category[];settings:StoreSettings;signedIn:boolean;onFavorites?:()=>void};
 
@@ -16,7 +17,7 @@ export default function MobileMenu({categories,settings:s,signedIn,onFavorites}:
  const pathname=usePathname(),[mounted,setMounted]=useState(false),[open,setOpen]=useState(false),[expanded,setExpanded]=useState<number|null>(null);
  useEffect(()=>setMounted(true),[]);
  useEffect(()=>setOpen(false),[pathname]);
- useEffect(()=>{if(!open)return;const root=document.documentElement,previous=root.style.overflow;root.style.overflow="hidden";const key=(event:KeyboardEvent)=>{if(event.key==="Escape")setOpen(false)};window.addEventListener("keydown",key);return()=>{root.style.overflow=previous;window.removeEventListener("keydown",key)}},[open]);
+ useEffect(()=>{if(!open)return;const unlock=lockPageScroll();const key=(event:KeyboardEvent)=>{if(event.key==="Escape")setOpen(false)};window.addEventListener("keydown",key);return()=>{unlock();window.removeEventListener("keydown",key)}},[open]);
  const active=categories.filter(c=>c.active!==false),roots=active.filter(c=>c.parentId==null),branches=(id:number)=>active.filter(c=>c.parentId===id);
  const close=()=>setOpen(false),send=(name:string)=>{close();window.dispatchEvent(new CustomEvent(name))};
  const contacts=socialLinks(s);
