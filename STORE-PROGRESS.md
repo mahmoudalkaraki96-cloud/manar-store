@@ -2810,6 +2810,12 @@
 - rooms.css, phone only (max-width:859px): .details becomes a wrapping row — category, then price with the favourite button beside it; quantity label hidden and the input matches the 52px add button; productSectionDivider hidden (the description card has its own heading); smaller margins/padding on gallery, divider lines, variants, share row, description, reviews, policies and related products; related heading on one line.
 - Verified by injecting the CSS on live Rokon (375px): page 2848px → 2517px.
 
+## 2026-12-10 (Asia/Hebron) — PLATFORM-SITE / candidate 1.12.0
+- Owner asked for an introduction page for the platform: who he is, the features, the prices, and showing the live stores; it should feel like a strong software company. Name stays «منصة المتاجر». Prices and WhatsApp number come later.
+- site/public/index.html: one static RTL page (no outside scripts, fonts or styles), dark theme, CSS-drawn admin mockup, live store cards with their /_store/favicon icons, feature tabs, architecture diagram, steps, about Mahmoud Al-Karaki, 3 pricing plans showing «قريباً», FAQ, contact section filled from CONTACT/PRICES constants at the top of its script (empty now).
+- wrangler.site.jsonc (assets-only worker store-platform-site on workers.dev) + .github/workflows/platform-site.yml (test, then wrangler deploy on main) + tests/platform-site.test.cjs.
+- Checked at 1366px and 375px (fixed a horizontal overflow from the background glows on phones).
+
 ## 2026-12-10 (Asia/Hebron) — STORE-CONSOLE-LICENSES / candidate 1.11.0
 - Owner: rebuild the platform's store management page as the company's tool: open stores, give them licenses, close them. Owner approved the plan with grace 3 days, generic closed message, owner admin read-only.
 - platform/control/ui.ts rewritten: card grid with KPIs (live, expiring within 30 days, closed, preparing), filters and search; store drawer (#details/#detailBody kept for accounts-ui and themes-ui) with license renewal, close/open, info, history; 4-step new-store wizard. operations-ui.ts and operations.ts removed; jobs page and help page removed.
