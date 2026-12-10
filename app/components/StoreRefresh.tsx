@@ -5,6 +5,7 @@ import {catalogIsStale,refreshCatalog} from "../catalog-types";
 import {catalogViewsStale,refreshCatalogViews} from "../catalog-views";
 import {loadStorefront,storefrontIsStale} from "../storefront-types";
 import {useStoreLanguage} from "../store-language";
+import {isPageScrollLocked} from "../page-scroll";
 
 const PULL_TRIGGER=72,PULL_MAX=110;
 
@@ -40,7 +41,7 @@ export default function StoreRefresh(){
  useEffect(()=>{
   if(admin||!installedApp())return;
   // A pull only starts at the very top of the page, and not while a menu, cart or dialog has locked scrolling.
-  const atTop=()=>(document.scrollingElement?.scrollTop||window.scrollY)<=0&&document.body.style.position!=="fixed";
+  const atTop=()=>(document.scrollingElement?.scrollTop||window.scrollY)<=0&&!isPageScrollLocked();
   const onStart=(event:TouchEvent)=>{start.current=!busyRef.current&&event.touches.length===1&&atTop()?event.touches[0].clientY:null};
   const onMove=(event:TouchEvent)=>{
    if(start.current===null)return;

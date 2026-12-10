@@ -153,3 +153,5 @@ body:has(.adminRedesign.themeDark) .adminAccountBar{background:#122626;color:#ed
 }
 /* 1.10.16: each variant shows its own cost and profit. */
 .variantCostField>span small{font-size:10px;opacity:.75}.variantProfit{font-size:11px;font-weight:700;color:#168347}.variantProfit.loss{color:#b42318}
+/* 1.10.18: keep the phone toolbar and open popups on the visible screen (iPhone toolbar bug). */
+@media(max-width:800px){.adminAccountBar,.adminShell .editModal,.adminShell .orderDetailBackdrop{translate:0 var(--vv-top-gap,0px)}}

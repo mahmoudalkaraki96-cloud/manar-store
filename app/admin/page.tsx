@@ -34,6 +34,7 @@ import HighlightsPanel from "./HighlightsPanel";
 import ShippingPanel from "./ShippingPanel";
 import PoliciesPanel from "./PoliciesPanel";
 import UiTextsPanel from "./UiTextsPanel";
+import {lockPageScroll,watchViewportGap} from "../page-scroll";
 
 const modules=["مراجعات المنتجات","المستخدمون والصلاحيات","مجموعات الصلاحيات","سجل الحركات","نظرة عامة","التحليلات","المنتجات","الأقسام","استيراد الأصناف","المتغيرات والمخزون","المشتريات والموردون","الطلبات","عروض الأسعار","الزبائن","العروض والمحتوى","الهايلايتس","الشحن والمناطق","سياسات المتجر","نصوص الواجهة","الخصومات وأكواد الخصم","الإعدادات"];
 const emptyProduct:Product={id:0,itemNumber:0,name:"",slug:"",categoryId:null,category:"",price:0,description:"",specifications:"",stock:100,inStock:true,active:true,featured:false,views:0,orders:0,rating:0,ratingCount:0,createdAt:Date.now(),variants:[],customFields:[],images:[]};
@@ -57,8 +58,8 @@ function AdminContent(){
 
  const [manualCustomer,setManualCustomer]=useState<CustomerOrderDraft|null>(null);
  const [tab,setTab]=useState("نظرة عامة"),[data,setData]=useState<CatalogResponse>({categories:[],products:[]}),[loading,setLoading]=useState(true),[message,setMessage]=useState(""),[productMessage,setProductMessage]=useState<{text:string;kind:"error"|"success"|"info"}|null>(null),[editingProduct,setEditingProduct]=useState<Product|null>(null),[companionsBothWays,setCompanionsBothWays]=useState(true),[editingCategory,setEditingCategory]=useState<Category|null>(null),[search,setSearch]=useState(""),[imageUrl,setImageUrl]=useState(""),[variantImageUrls,setVariantImageUrls]=useState<Record<number,string>>({}),[saving,setSaving]=useState(false),[mobileMenu,setMobileMenu]=useState(false);
- useEffect(()=>{if(!editingProduct&&!editingCategory)return;const y=window.scrollY,previous={overflow:document.body.style.overflow,position:document.body.style.position,top:document.body.style.top,width:document.body.style.width};document.body.style.overflow='hidden';document.body.style.position='fixed';document.body.style.top='-'+y+'px';document.body.style.width='100%';return()=>{Object.assign(document.body.style,previous);window.scrollTo(0,y)}},[Boolean(editingProduct),Boolean(editingCategory)]);
- useEffect(()=>{if(!mobileMenu)return;const previous=document.body.style.overflow;document.body.style.overflow='hidden';const escape=(event:KeyboardEvent)=>{if(event.key==='Escape')setMobileMenu(false)};document.addEventListener('keydown',escape);return()=>{document.body.style.overflow=previous;document.removeEventListener('keydown',escape)}},[mobileMenu]);
+ useEffect(()=>editingProduct||editingCategory?lockPageScroll():undefined,[Boolean(editingProduct),Boolean(editingCategory)]);useEffect(()=>watchViewportGap(),[]);
+ useEffect(()=>{if(!mobileMenu)return;const unlock=lockPageScroll();const escape=(event:KeyboardEvent)=>{if(event.key==='Escape')setMobileMenu(false)};document.addEventListener('keydown',escape);return()=>{unlock();document.removeEventListener('keydown',escape)}},[mobileMenu]);
 
  const theme=useAdminTheme();
  // 1.9.12: products page like the sample — list/grid, folded extra filters, row menu, show/hide switch.

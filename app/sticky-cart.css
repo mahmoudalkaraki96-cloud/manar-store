@@ -16,3 +16,5 @@ body:has(.stickyCartBar) .cookieConsent{bottom:calc(96px + env(safe-area-inset-b
 @media print{.stickyCartBar,.stickyCartSpace,.cartCustomizationDialog{display:none!important}}
 /* Product photos in the cart bar are shown only by themes that ask for them (1.9.1 rooms). */
 .stickyCartThumbs{display:none}
+/* 1.10.18: follow the real phone screen if the browser leaves a gap under the bar (iPhone toolbar bug). */
+.stickyCartBar,.whatsappFloat{translate:0 var(--vv-bottom-gap,0px)}

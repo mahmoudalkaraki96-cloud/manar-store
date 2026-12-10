@@ -11,6 +11,7 @@ import type {Product} from "../catalog-types";
 import "./order-editor.css";
 import {productThumbnail} from "../image-utils";
 import SourcingView from "./SourcingView";
+import {lockPageScroll} from "../page-scroll";
 type Item=EditableOrderItem;
 type ExtraFee={id?:number;label:string;amount:number};
 type Order={trackingUrl?:string;id:number;orderNumber:number;status:string;customerName:string;phone:string;address:string;city:string;subtotal:number;shipping:number;discount:number;editVersion:number;total:number;notes:string;createdAt:number;policyVersion:number|null;policyAcceptedAt:number|null;source:string;sourceChannel:string|null;paymentMethod?:string;extraFees:ExtraFee[];items:Item[]};
@@ -34,7 +35,7 @@ export default function OrdersPanel({initialStatus="all",products=[],prefilledCu
  const [editingItems,setEditingItems]=useState(false),[saving,setSaving]=useState(false),[creating,setCreating]=useState(false),[creatingCustomerId,setCreatingCustomerId]=useState<number|null>(null);
  const [draft,setDraft]=useState({customerName:"",phone:"",city:"",address:"",shipping:0,discount:0,notes:"",channel:"whatsapp"}),[draftItems,setDraftItems]=useState<Item[]>([]);
  const ledgerRequest=useRef("");
- useEffect(()=>{if(!selected&&!creating)return;const y=window.scrollY,previous={overflow:document.body.style.overflow,position:document.body.style.position,top:document.body.style.top,width:document.body.style.width};document.body.style.overflow='hidden';document.body.style.position='fixed';document.body.style.top='-'+y+'px';document.body.style.width='100%';return()=>{Object.assign(document.body.style,previous);window.scrollTo(0,y)}},[Boolean(selected),creating]);
+ useEffect(()=>selected||creating?lockPageScroll():undefined,[Boolean(selected),creating]);
  useEffect(()=>{if(creating&&can("orders.write"))void securityFetch("/api/admin/orders/customers").then(d=>setCustomers(d.customers)).catch(()=>setMessage("تعذر تحميل الزبائن؛ يمكنك إنشاء طلب غير مرتبط أو إعادة المحاولة"))},[creating]);
 
  const [statusFilter,setStatusFilter]=useState(initialStatus==="dayprep"?"all":initialStatus),[query,setQuery]=useState(""),[cityFilter,setCityFilter]=useState("all"),[period,setPeriod]=useState("all"),[page,setPage]=useState(1),[menuFor,setMenuFor]=useState<number|null>(null),[selectedIds,setSelectedIds]=useState<number[]>([]),[bulkStatus,setBulkStatus]=useState("confirmed"),[bulkBusy,setBulkBusy]=useState(false),[dayPrep,setDayPrep]=useState(false),[paymentSaving,setPaymentSaving]=useState<number|null>(null);
