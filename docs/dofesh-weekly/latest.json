@@ -1,35 +1,133 @@
 {
-  "started_at": "2026-12-06T13:20:15.033578+02:00",
+  "started_at": "2026-12-13T18:58:45.756693+02:00",
   "mode": "apply",
   "status": "completed",
   "results": [
     {
-      "id": 4112,
-      "item_number": 5112,
-      "name": "صندوق كرتون مقوى مميز مقاس (36*24*5)",
+      "id": 4245,
+      "item_number": 5245,
+      "name": "مبخرة ريزون مغلفة بكرتون",
       "active": 0,
       "stock_quantity": 0,
-      "price_agorot": 1500,
-      "source_id": 1473,
+      "price_agorot": 700,
+      "source_id": 1482,
       "status": "imported_draft",
-      "source_url": "https://dofesh.ps/?app=product.show.1473",
+      "source_url": "https://dofesh.ps/?app=product.show.1482",
       "images": 1,
       "variants": 0,
       "fields": 0
     },
     {
-      "id": 4113,
-      "item_number": 5113,
-      "name": "شنتة اكريلك مع ايد شبرة",
+      "id": 4246,
+      "item_number": 5246,
+      "name": "مبخرة ريزن مغلفة بكرتون",
       "active": 0,
       "stock_quantity": 0,
-      "price_agorot": 1800,
-      "source_id": 1472,
+      "price_agorot": 700,
+      "source_id": 1481,
       "status": "imported_draft",
-      "source_url": "https://dofesh.ps/?app=product.show.1472",
+      "source_url": "https://dofesh.ps/?app=product.show.1481",
       "images": 1,
-      "variants": 1,
+      "variants": 0,
       "fields": 0
+    },
+    {
+      "id": 4247,
+      "item_number": 5247,
+      "name": "سكرية سيراميك مميزة مقاس كبير قطر 8 سم",
+      "active": 0,
+      "stock_quantity": 0,
+      "price_agorot": 700,
+      "source_id": 1480,
+      "status": "imported_draft",
+      "source_url": "https://dofesh.ps/?app=product.show.1480",
+      "images": 1,
+      "variants": 0,
+      "fields": 0
+    },
+    {
+      "id": 4248,
+      "item_number": 5248,
+      "name": "سكرية زجاج",
+      "active": 0,
+      "stock_quantity": 0,
+      "price_agorot": 400,
+      "source_id": 1479,
+      "status": "imported_draft",
+      "source_url": "https://dofesh.ps/?app=product.show.1479",
+      "images": 1,
+      "variants": 0,
+      "fields": 0
+    },
+    {
+      "id": 4249,
+      "item_number": 5249,
+      "name": "سكرية زجاج مع وردة كرستال محجرة",
+      "active": 0,
+      "stock_quantity": 0,
+      "price_agorot": 700,
+      "source_id": 1478,
+      "status": "imported_draft",
+      "source_url": "https://dofesh.ps/?app=product.show.1478",
+      "images": 1,
+      "variants": 0,
+      "fields": 0
+    },
+    {
+      "source_id": 1477,
+      "status": "possible_name_match"
+    },
+    {
+      "id": 4250,
+      "item_number": 5250,
+      "name": "صقلية كروم لون فضي مقاس 5 سم",
+      "active": 0,
+      "stock_quantity": 0,
+      "price_agorot": 100,
+      "source_id": 1476,
+      "status": "imported_draft",
+      "source_url": "https://dofesh.ps/?app=product.show.1476",
+      "images": 1,
+      "variants": 0,
+      "fields": 0
+    },
+    {
+      "id": 4251,
+      "item_number": 5251,
+      "name": "صافية كروم لون فضي مقاس 6 سم",
+      "active": 0,
+      "stock_quantity": 0,
+      "price_agorot": 150,
+      "source_id": 1475,
+      "status": "imported_draft",
+      "source_url": "https://dofesh.ps/?app=product.show.1475",
+      "images": 1,
+      "variants": 0,
+      "fields": 0
+    },
+    {
+      "id": 4252,
+      "item_number": 5252,
+      "name": "صفاية بخور نحاس قطر 6 سم",
+      "active": 0,
+      "stock_quantity": 0,
+      "price_agorot": 150,
+      "source_id": 1474,
+      "status": "imported_draft",
+      "source_url": "https://dofesh.ps/?app=product.show.1474",
+      "images": 1,
+      "variants": 0,
+      "fields": 0
+    },
+    {
+      "source_id": 1473,
+      "status": "skipped_error",
+      "reason": "ValueError"
+    },
+    {
+      "source_id": 1472,
+      "status": "skipped_error",
+      "reason": "ValueError"
     },
     {
       "source_id": 1471,
@@ -816,7 +914,7 @@
     {
       "source_id": 1309,
       "status": "skipped_error",
-      "reason": "ValueError"
+      "reason": "SupplierMissing"
     },
     {
       "source_id": 1308,
@@ -6745,6 +6843,6 @@
     }
   ],
   "pages": 22,
-  "cards": 1316,
-  "updated_at": "2026-12-06T15:14:11.457554+02:00"
+  "cards": 1320,
+  "updated_at": "2026-12-13T20:53:27.337025+02:00"
 }
