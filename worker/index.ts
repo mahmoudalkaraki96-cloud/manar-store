@@ -1247,6 +1247,15 @@ async function api(request: Request, env: Env, url: URL,ctx:ExecutionContext): P
     if(target.origin!==url.origin)return json({error:"Invalid path"},{status:400});
     return json({head:await storefrontSeo(env,target)},{headers:{"cache-control":"no-store"}});
   }
+  // 1.12.1: a storefront page reports a load it could not finish (no personal data; only the page, what failed and why) to the worker logs.
+  if (request.method === "POST" && url.pathname === "/api/client-error") {
+    const body = await request.text().catch(() => "");
+    let data: Record<string, unknown> = {};
+    try { data = body.length <= 2000 ? JSON.parse(body) : {}; } catch {}
+    const field = (value: unknown, max: number) => typeof value === "string" ? value.replace(/[\u0000-\u001f]/g, " ").slice(0, max) : "";
+    console.warn(JSON.stringify({event: "client_load_failed", what: field(data.what, 40), page: field(data.page, 120), reason: field(data.reason, 200), attempts: Number(data.attempts) || 0, standalone: data.standalone === true, online: data.online !== false, colo: (request as Request & {cf?: {colo?: string}}).cf?.colo || ""}));
+    return new Response(null, {status: 204, headers: {"cache-control": "no-store"}});
+  }
   if (request.method === "GET" && url.pathname === "/api/catalog") return publicJson(await readPublicCatalog(env));
   if (request.method === "GET" && url.pathname.startsWith("/api/catalog/")) {
     const viewRequest = catalogViewRequest(url.pathname, url.searchParams);

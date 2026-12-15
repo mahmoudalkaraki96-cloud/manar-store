@@ -1,0 +1,50 @@
+/* 1.12.1: the chosen option is unmistakable in every theme: a filled button with a check for text options,
+   a strong ring with a check badge for colours. Loaded last; "html:root body" outranks the theme rules. */
+html:root body .detailVariantChoices .detailTextChoice.active.active,
+html:root body .cardVariantChoices .variantTextChoice.active.active,
+html:root body .variantPickerText.active.active{
+ background:var(--green)!important;
+ border-color:var(--green)!important;
+ color:#fff!important;
+ box-shadow:0 2px 8px color-mix(in srgb,var(--green) 35%,transparent)!important;
+}
+html:root body .detailVariantChoices .detailTextChoice.active.active::before,
+html:root body .cardVariantChoices .variantTextChoice.active.active::before,
+html:root body .variantPickerText.active.active::before{
+ content:"✓";
+ margin-inline-end:5px;
+ font-weight:800;
+}
+html:root body .detailVariantChoices .detailColorChoice.active.active,
+html:root body .cardVariantChoices .variantColorChoice.active.active,
+html:root body .variantPickerColor.active.active{
+ position:relative;
+ outline:none!important;
+ box-shadow:0 0 0 2px #fff,0 0 0 4px var(--green)!important;
+}
+html:root body .detailVariantChoices .detailColorChoice.active.active::after,
+html:root body .cardVariantChoices .variantColorChoice.active.active::after,
+html:root body .variantPickerColor.active.active::after{
+ content:"✓";
+ position:absolute;
+ top:-6px;
+ inset-inline-end:-6px;
+ width:16px;
+ height:16px;
+ border-radius:50%;
+ display:grid;
+ place-items:center;
+ background:var(--green);
+ color:#fff;
+ font-size:10px;
+ font-weight:800;
+ line-height:1;
+ box-shadow:0 0 0 2px #fff;
+ pointer-events:none;
+}
+/* 1.12.1: the product page's "try again" button and the developer credit in the footer. */
+.storeState.error p{margin:0}
+.storeState.error .storeRetryButton{justify-self:center;margin-top:6px;padding:10px 22px;min-height:0;width:auto}
+.storeFooter .storeFooterBottom>a.storeFooterDeveloper{margin-inline-start:auto;opacity:.85;white-space:nowrap}
+.storeFooter .storeFooterBottom>a.storeFooterDeveloper:hover{opacity:1;text-decoration:underline}
+@media(max-width:560px){.storeFooter .storeFooterBottom{flex-wrap:wrap}.storeFooter .storeFooterBottom>a.storeFooterDeveloper{flex-basis:100%;margin-inline-start:0;text-align:center}}
