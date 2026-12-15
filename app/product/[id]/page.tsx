@@ -1,6 +1,6 @@
 "use client";
 import {useStoreDataVersion} from "../../fresh-cache";
-import {loadProductCatalog,productPreview} from "../../catalog-views";
+import {loadProductCatalog,loadWithRetry,productPreview,reportLoadFailure} from "../../catalog-views";
 import {catalogText,variantText,optionTitle} from "../../catalog-types";
 import {useStoreLanguage,storeCurrency} from "../../store-language";
 import {useEffect,useState,type CSSProperties} from "react";
@@ -30,11 +30,13 @@ export default function ProductPage(){
 
 function ProductDetail({productId}:{productId:string}){const storeDataVersion=useStoreDataVersion();
  const {money,language,sourceCode,t}=useStoreLanguage();
- const [catalog,setCatalog]=useState<Product[]>(()=>productPreview(productId)?.products||[]),[categories,setCategories]=useState<Category[]>(()=>productPreview(productId)?.categories||[]),[shownId,setShownId]=useState(productId),[variant,setVariant]=useState<Variant>(),[imageIndex,setImageIndex]=useState(0),[qty,setQty]=useState(1),favorites=useFavorites(),[zoom,setZoom]=useState(""),[loading,setLoading]=useState(()=>!productPreview(productId)),[customizations,setCustomizations]=useState<Record<string,string>>({}),[customError,setCustomError]=useState(""),[cartCount,setCartCount]=useState(0),[added,setAdded]=useState(false),[shareStatus,setShareStatus]=useState(""),[store,setStore]=useState<StoreSettings>(defaultSettings),[failed,setFailed]=useState(false);
+ const [catalog,setCatalog]=useState<Product[]>(()=>productPreview(productId)?.products||[]),[categories,setCategories]=useState<Category[]>(()=>productPreview(productId)?.categories||[]),[shownId,setShownId]=useState(productId),[variant,setVariant]=useState<Variant>(),[imageIndex,setImageIndex]=useState(0),[qty,setQty]=useState(1),favorites=useFavorites(),[zoom,setZoom]=useState(""),[loading,setLoading]=useState(()=>!productPreview(productId)),[customizations,setCustomizations]=useState<Record<string,string>>({}),[customError,setCustomError]=useState(""),[cartCount,setCartCount]=useState(0),[added,setAdded]=useState(false),[shareStatus,setShareStatus]=useState(""),[store,setStore]=useState<StoreSettings>(defaultSettings),[failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0);
  // 1.9.6: on a new product, reset everything that belongs to the old one and show the new one from data this visit already has (no loading screen).
  if(shownId!==productId){const preview=productPreview(productId);setShownId(productId);setCatalog(preview?.products||[]);if(preview?.categories.length)setCategories(preview.categories);setVariant(undefined);setImageIndex(0);setQty(1);setZoom("");setLoading(!preview);setCustomizations({});setCustomError("");setAdded(false);setShareStatus("");setFailed(false)}
  const refreshCartCount=()=>setCartCount(countCart(loadCart()));
- useEffect(()=>{let active=true;loadProductCatalog(productId).then(data=>{if(!active)return;setCatalog(data.products);setCategories(data.categories)}).catch(()=>{if(active)setFailed(true)}).finally(()=>{if(active)setLoading(false)});setStore(cachedStoreSettings());loadStorefront().then(storefront=>{if(active)setStore(storefront.settings)}).catch(()=>{});refreshCartCount();return()=>{active=false}},[productId,storeDataVersion]);
+ useEffect(()=>{let active=true;/* 1.12.1: tries again before giving up, keeps a product already shown from search, and reports why it failed */loadWithRetry(()=>loadProductCatalog(productId)).then(data=>{if(!active)return;setCatalog(data.products);setCategories(data.categories);setFailed(false)}).catch(error=>{if(!active)return;reportLoadFailure("product",error,3);if(!productPreview(productId))setFailed(true)}).finally(()=>{if(active)setLoading(false)});setStore(cachedStoreSettings());loadStorefront().then(storefront=>{if(active)setStore(storefront.settings)}).catch(()=>{});refreshCartCount();return()=>{active=false}},[productId,storeDataVersion,attempt]);
+ // 1.12.1: when the phone gets its connection back, a failed product loads again by itself.
+ useEffect(()=>{if(!failed)return;const again=()=>{setFailed(false);setLoading(true);setAttempt(value=>value+1)};window.addEventListener("online",again);return()=>window.removeEventListener("online",again)},[failed]);
  useEffect(()=>zoom?lockPageScroll():undefined,[zoom]);
  const product=catalog.find(item=>item.id===Number(productId));
  useEffect(()=>{if(!product)return;trackEcommerce("view_item",{currency:storeCurrency(),value:product.price,items:[{item_id:String(product.id),meta_content_id:String(product.itemNumber),item_name:product.name,item_category:product.category,price:product.price,quantity:1}]})},[product?.id]);
@@ -45,7 +47,7 @@ function ProductDetail({productId}:{productId:string}){const storeDataVersion=us
  useEffect(()=>{setVariant(product?.variants?.find(item=>stockLimit(product,item)>0)||product?.variants?.[0])},[product?.id]);
  useEffect(()=>{setImageIndex(0)},[product?.id,variant?.id]);
  if(loading)return <main style={{"--green":store.primaryColor,"--gold":store.secondaryColor,"--pageBg":store.backgroundColor} as React.CSSProperties}><StoreHeader settings={store}/><div className="storeState">{t("loading_product")}</div></main>;
- if(failed)return <main style={{"--green":store.primaryColor,"--gold":store.secondaryColor,"--pageBg":store.backgroundColor} as React.CSSProperties}><StoreHeader settings={store}/><div className="storeState error">{t("product.load_failed")}</div></main>;
+ if(failed)return <main style={{"--green":store.primaryColor,"--gold":store.secondaryColor,"--pageBg":store.backgroundColor} as React.CSSProperties}><StoreHeader settings={store}/><div className="storeState error"><p>{t("product.load_failed")}</p><button type="button" className="mainBtn storeRetryButton" onClick={()=>{setFailed(false);setLoading(true);setAttempt(value=>value+1)}}>{t("product.try_again")}</button></div></main>;
  if(!product)return <main style={{"--green":store.primaryColor,"--gold":store.secondaryColor,"--pageBg":store.backgroundColor} as React.CSSProperties}><StoreHeader settings={store}/><div className="emptyStore"><h1>{t("product_not_found")}</h1><a href="/">{t("back_to_store")}</a></div></main>;
  const price=variant?.price??product.price;
  const available=productAvailable(product,variant);

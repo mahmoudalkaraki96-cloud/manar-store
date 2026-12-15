@@ -2810,6 +2810,13 @@
 - rooms.css, phone only (max-width:859px): .details becomes a wrapping row — category, then price with the favourite button beside it; quantity label hidden and the input matches the 52px add button; productSectionDivider hidden (the description card has its own heading); smaller margins/padding on gallery, divider lines, variants, share row, description, reviews, policies and related products; related heading on one line.
 - Verified by injecting the CSS on live Rokon (375px): page 2848px → 2517px.
 
+## 2026-12-15 (Asia/Hebron) — PRODUCT-RETRY + CHOSEN-OPTION + DEVELOPER-CREDIT / candidate 1.12.1
+- Owner screenshot (Rokon, opened from the installed app on iPhone): after searching, a product page showed «تعذر تحميل الصنف». Not reproducible from a desktop browser (all 320 product views from several searches answered 200); likely the first request after the app resumes failing.
+- app/catalog-views.ts: loadWithRetry (waits 700 ms and 2 s) and reportLoadFailure (keepalive POST /api/client-error). app/product/[id]/page.tsx: retries, keeps a product already known from search instead of the error, "try again" button (product.try_again) and a retry on the online event. worker/index.ts logs client_load_failed (page, reason, attempts, standalone, online, colo) with no visitor data, 204.
+- Owner: the chosen option was hard to see. Cause: rooms theme made the active choice a near-white tint. app/selected-choice.css (imported last in app/layout.tsx): filled var(--green) + ✓ for text choices, white+green ring + ✓ badge for colours, on the product page, cards and pickers. Checked by injecting it on live Rokon.
+- Owner: credit him in every store. StoreFooter bottom row: footer.developed_by → https://store-platform-site.mahmoud-alkaraki96.workers.dev/ in a new tab.
+- Tests: tests/product-load-retry.test.cjs (6).
+
 ## 2026-12-10 (Asia/Hebron) — PLATFORM-SITE / candidate 1.12.0
 - Owner asked for an introduction page for the platform: who he is, the features, the prices, and showing the live stores; it should feel like a strong software company. Name stays «منصة المتاجر». Prices and WhatsApp number come later.
 - site/public/index.html: one static RTL page (no outside scripts, fonts or styles), dark theme, CSS-drawn admin mockup, live store cards with their /_store/favicon icons, feature tabs, architecture diagram, steps, about Mahmoud Al-Karaki, 3 pricing plans showing «قريباً», FAQ, contact section filled from CONTACT/PRICES constants at the top of its script (empty now).

@@ -41,6 +41,24 @@ export const loadHomeCatalog=()=>view("/api/catalog/home");
 export const loadCategoryCatalog=(slug:string)=>view(`/api/catalog/category/${encodeURIComponent(slug)}`);
 export const loadCollectionCatalog=(name:string)=>view(`/api/catalog/collection/${encodeURIComponent(name)}`);
 export const loadProductCatalog=(id:number|string)=>view(`/api/catalog/product/${encodeURIComponent(String(id))}`);
+/** 1.12.1: tries a load again after a short wait (a phone app resumed from the background often loses its first request). */
+export async function loadWithRetry<T>(load:()=>Promise<T>,waits:number[]=[700,2000]):Promise<T>{
+ let lastError:unknown;
+ for(let attempt=0;attempt<=waits.length;attempt++){
+  if(attempt>0)await new Promise(resolve=>setTimeout(resolve,waits[attempt-1]));
+  try{return await load()}catch(error){lastError=error}
+ }
+ throw lastError;
+}
+/** 1.12.1: tells the store's logs that a page could not load (page, reason and app mode only; nothing about the visitor). */
+export function reportLoadFailure(what:string,error:unknown,attempts:number){
+ if(typeof window==="undefined")return;
+ try{
+  const standalone=window.matchMedia?.("(display-mode: standalone)").matches||(navigator as Navigator&{standalone?:boolean}).standalone===true;
+  const body=JSON.stringify({what,page:window.location.pathname,reason:error instanceof Error?error.name+": "+error.message:String(error),attempts,standalone,online:navigator.onLine});
+  void fetch("/api/client-error",{method:"POST",headers:{"content-type":"application/json"},body,keepalive:true}).catch(()=>{});
+ }catch{}
+}
 /** Products for the cart and favorites, by id. */
 export function loadItemsCatalog(ids:number[]){
  const list=[...new Set(ids.filter(id=>Number.isInteger(id)&&id>0))].sort((a,b)=>a-b);
