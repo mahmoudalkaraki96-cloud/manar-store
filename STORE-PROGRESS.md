@@ -2810,6 +2810,13 @@
 - rooms.css, phone only (max-width:859px): .details becomes a wrapping row — category, then price with the favourite button beside it; quantity label hidden and the input matches the 52px add button; productSectionDivider hidden (the description card has its own heading); smaller margins/padding on gallery, divider lines, variants, share row, description, reviews, policies and related products; related heading on one line.
 - Verified by injecting the CSS on live Rokon (375px): page 2848px → 2517px.
 
+## 2026-12-15 (Asia/Hebron) — ORDER-CUSTOMER-EDIT + ROOMS-FOOTER-CONTACT / candidate 1.12.2
+- Owner: in the order edit screen he wants to change the customer's name and details.
+- worker/order-edit.ts: optional body.customer {customerName,phone,city,address,notes}, validated by customerDetails() with the manual-order limits (address ≤500); needs editVersion; written in the same D1 batch as the rest of the edit (rolls back with the version guard), plus an admin_audit_log row order.customer_edit with from/to per changed field. Returns customerChanged.
+- app/admin/OrdersPanel.tsx: «تعديل بيانات الزبون» next to «تعديل الأصناف»; fieldset .orderCustomerEdit (noPrint) above the address block; sent with the normal save; cancel button; the backdrop won't close while editing. Styles at the end of app/admin/admin-responsive.css.
+- Found in 1.12.1 checks: in the rooms theme the footer contact buttons were white text on white. app/themes/rooms.css: translucent fill + white border + white text. Checked on the live Rokon page by injecting the rule.
+- Tests: tests/order-customer-edit.test.cjs (7).
+
 ## 2026-12-15 (Asia/Hebron) — PRODUCT-RETRY + CHOSEN-OPTION + DEVELOPER-CREDIT / candidate 1.12.1
 - Owner screenshot (Rokon, opened from the installed app on iPhone): after searching, a product page showed «تعذر تحميل الصنف». Not reproducible from a desktop browser (all 320 product views from several searches answered 200); likely the first request after the app resumes failing.
 - app/catalog-views.ts: loadWithRetry (waits 700 ms and 2 s) and reportLoadFailure (keepalive POST /api/client-error). app/product/[id]/page.tsx: retries, keeps a product already known from search instead of the error, "try again" button (product.try_again) and a retry on the online event. worker/index.ts logs client_load_failed (page, reason, attempts, standalone, online, colo) with no visitor data, 204.

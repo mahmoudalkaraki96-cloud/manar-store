@@ -19,12 +19,27 @@ export function money(value:unknown,label:string):number{
 function qty(value:unknown){if(typeof value!=="number"&&typeof value!=="string")throw new OrderEditError("الكمية غير صحيحة");const n=Number(value);if(!Number.isInteger(n)||n<1||n>9999)throw new OrderEditError("الكمية يجب أن تكون عدداً صحيحاً من 1 إلى 9999");return n}
 function snapshot(row:Row):Line{return {productId:row.product_id==null?null:Number(row.product_id),variantId:row.variant_id==null?null:Number(row.variant_id),itemNumber:row.item_number==null?null:Number(row.item_number),productName:String(row.product_name),variantLabel:row.variant_label==null?null:String(row.variant_label),customizations:String(row.customization_json||"{}"),notes:row.notes==null?null:String(row.notes),quantity:Number(row.quantity),unit:Number(row.unit_price_agorot)}}
 function totals(lines:Line[]){const map=new Map<string,{productId:number;variantId:number|null;quantity:number}>();for(const l of lines){if(l.productId==null)continue;const key=l.productId+":"+l.variantId,v=map.get(key)||{productId:l.productId,variantId:l.variantId,quantity:0};v.quantity+=l.quantity;map.set(key,v)}return map}
+export type CustomerDetails={customerName:string;phone:string;city:string;address:string;notes:string};
+const CUSTOMER_COLUMNS:Array<[keyof CustomerDetails,string]>=[["customerName","customer_name"],["phone","phone"],["city","city"],["address","address"],["notes","notes"]];
+// 1.12.2: same limits as a manual order, so an edited order is never weaker than a new one.
+export function customerDetails(value:unknown):CustomerDetails{
+ if(!value||typeof value!=="object"||Array.isArray(value))throw new OrderEditError("بيانات الزبون غير صحيحة");
+ const row=value as Row,customerName=text(row.customerName),phone=text(row.phone),city=text(row.city),address=text(row.address),notes=text(row.notes);
+ if(!customerName||customerName.length>200)throw new OrderEditError("اسم الزبون مطلوب وبحد أقصى 200 حرف");
+ if(phone.replace(/\D/g,"").length<7||phone.length>40)throw new OrderEditError("رقم الهاتف يجب أن يحتوي على 7 أرقام على الأقل");
+ if(!city||city.length>120)throw new OrderEditError("المدينة مطلوبة وبحد أقصى 120 حرفاً");
+ if(!address||address.length>500)throw new OrderEditError("العنوان مطلوب وبحد أقصى 500 حرف");
+ if(notes.length>1000)throw new OrderEditError("الملاحظات بحد أقصى 1000 حرف");
+ return {customerName,phone,city,address,notes};
+}
 export async function saveOrderEdit(db:Database,id:number,body:Row){
  const current=await db.prepare("SELECT * FROM orders WHERE id=? AND deleted_at IS NULL").bind(id).first<Row>();
  if(!current)throw new OrderEditError("الطلب غير موجود",404);
  const version=Number(current.edit_version||0);
  if(body.editVersion!=null&&Number(body.editVersion)!==version)throw new OrderEditError("تم تعديل الطلب من جهاز آخر؛ أعد فتحه قبل الحفظ",409);
  if(body.items!==undefined&&body.editVersion==null)throw new OrderEditError("أعد فتح الطلب لتحميل أحدث نسخة",409);
+ const customer=body.customer===undefined?null:customerDetails(body.customer);
+ if(customer&&body.editVersion==null)throw new OrderEditError("أعد فتح الطلب لتحميل أحدث نسخة",409);
  const status=text(body.status)||String(current.status);
  if(!["new","confirmed","preparing","shipped","delivered","cancelled"].includes(status))throw new OrderEditError("حالة الطلب غير صحيحة");
  const oldRows=(await db.prepare("SELECT * FROM order_items WHERE order_id=? ORDER BY id").bind(id).all<Row>()).results;
@@ -129,11 +144,19 @@ export async function saveOrderEdit(db:Database,id:number,body:Row){
   statements.push(db.prepare("DELETE FROM order_extra_fees WHERE order_id=?").bind(id));
   for(const fee of fees)statements.push(db.prepare("INSERT INTO order_extra_fees(order_id,label,amount_agorot,created_at) VALUES (?,?,?,?)").bind(id,fee.label,fee.amount,now));
  }
+ const customerChanges:Record<string,{from:string;to:string}>={};
+ if(customer){
+  for(const [key,column] of CUSTOMER_COLUMNS){const before=String(current[column]??"").trim(),after=customer[key];if(before!==after)customerChanges[key]={from:before,to:after}}
+  if(Object.keys(customerChanges).length){
+   statements.push(db.prepare("UPDATE orders SET customer_name=?,phone=?,city=?,address=?,notes=? WHERE id=?").bind(customer.customerName,customer.phone,customer.city,customer.address,customer.notes||null,id));
+   statements.push(db.prepare("INSERT INTO admin_audit_log(actor_label,action,target,status,details,created_at) VALUES(?,?,?,?,?,?)").bind("لوحة الإدارة","order.customer_edit","/api/admin/orders/"+id,200,JSON.stringify({orderNumber:Number(current.order_number),changes:customerChanges}).slice(0,12000),now));
+  }
+ }
  statements.push(db.prepare("UPDATE orders SET status=?,subtotal_agorot=?,shipping_agorot=?,discount_agorot=?,total_agorot=?,inventory_committed=?,edit_version=edit_version+1,updated_at=? WHERE id=?").bind(status,subtotal,shipping,discount,total,unknown?null:willCommit?1:0,now,id));
  statements.push(db.prepare("DELETE FROM order_edit_guards WHERE token=? OR token LIKE ?").bind(token,token+":%"));
  try{await db.batch(statements)}catch(error){
   if(String(error).includes("CHECK constraint failed"))throw new OrderEditError("تغيّر الطلب أو المخزون أثناء الحفظ؛ أعد تحميل الطلب وراجع الكميات",409);
   throw error;
  }
- return {previousStatus:String(current.status),status};
+ return {previousStatus:String(current.status),status,customerChanged:Object.keys(customerChanges).length>0};
 }
