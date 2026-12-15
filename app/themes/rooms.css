@@ -265,3 +265,6 @@ html[data-theme="rooms"] .headerTopStrip nav{gap:8px!important}
 html[data-theme="rooms"] .headerTopStrip nav a>span{display:none!important}
 html[data-theme="rooms"] .headerTopSocials .socialPills a{width:22px!important;height:22px!important}
 }
+/* 1.12.2: the footer is dark here and its links are white, so the contact buttons drop their white fill. */
+html[data-theme="rooms"] .storeFooter .storeFooterContact .storeFooterWhatsapp,html[data-theme="rooms"] .storeFooter .storeFooterSocials a{background:rgb(255 255 255/.12);border:1px solid rgb(255 255 255/.45);color:#fff}
+html[data-theme="rooms"] .storeFooter .storeFooterContact .storeFooterWhatsapp:hover,html[data-theme="rooms"] .storeFooter .storeFooterSocials a:hover{background:rgb(255 255 255/.22)}

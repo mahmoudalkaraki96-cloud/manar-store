@@ -155,3 +155,13 @@ body:has(.adminRedesign.themeDark) .adminAccountBar{background:#122626;color:#ed
 .variantCostField>span small{font-size:10px;opacity:.75}.variantProfit{font-size:11px;font-weight:700;color:#168347}.variantProfit.loss{color:#b42318}
 /* 1.10.18: keep the phone toolbar and open popups on the visible screen (iPhone toolbar bug). */
 @media(max-width:800px){.adminAccountBar,.adminShell .editModal,.adminShell .orderDetailBackdrop{translate:0 var(--vv-top-gap,0px)}}
+/* 1.12.2: edit the customer's name, phone, city, address and notes on an order. */
+.adminRedesign .orderDetailControls>.orderCustomerEditOpen{display:inline-flex;align-items:center;justify-content:center;min-height:42px;margin:0;padding:8px 12px;border:1px solid var(--admin-line);border-radius:8px;background:var(--admin-panel);color:var(--admin-ink);font-weight:700;font-size:13px;cursor:pointer}
+.orderCustomerEdit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:15px 0;padding:14px;border:2px solid var(--admin-accent,var(--green));border-radius:10px;background:var(--admin-soft,#fff5f8)}
+.orderCustomerEdit legend{padding:0 6px;font-weight:800;color:var(--admin-accent,var(--green))}
+.orderCustomerEdit label{display:grid;gap:6px;min-width:0}.orderCustomerEdit small{color:var(--admin-muted,#806f77)}
+.orderCustomerEdit .orderCustomerNotes{grid-column:1/-1}.orderCustomerEdit textarea{resize:vertical}
+.orderCustomerEdit p{grid-column:1/-1;margin:0;font-size:12px;color:var(--admin-muted,#806f77)}
+.orderCustomerEdit>button{justify-self:start;min-height:38px;padding:6px 12px;border:1px solid var(--admin-line,#d8c8ce);border-radius:8px;background:var(--admin-panel,#fff);color:var(--admin-ink,#333);cursor:pointer}
+@media(max-width:800px){.orderCustomerEdit{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.orderCustomerEdit{grid-template-columns:1fr}}
