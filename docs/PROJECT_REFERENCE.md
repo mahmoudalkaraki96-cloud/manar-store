@@ -71,6 +71,7 @@
 - الزوار والمشاهدات.
 - الموردون والمشتريات.
 - صفحة الطلب الخاصة: جدول order_tracking_keys (1.10.6) من worker/order-page.ts، الصفحة app/order/[key]/page.tsx، والرابط بالإدارة من profile.publicOrigin.
+- 1.13.0: صفحة «المتابعة» بلوحة المنصة: scripts/platform-monitor.mjs (مهمة platform-monitor.yml كل 30 دقيقة) بيكتب لقطة بجدول platform_monitor، والعرض من GET /api/monitor (monitor-api.ts) والتنبيهات وحدود الخطة بـmonitor-model.ts والواجهة monitor-ui.ts.
 - 1.12.2: تعديل بيانات الزبون بالطلب من اللوحة (body.customer في worker/order-edit.ts مع customerDetails وسجل order.customer_edit، والواجهة .orderCustomerEdit في OrdersPanel). أزرار تواصل معنا بفوتر ثيم الغرف صارت شفافة بدل أبيض على أبيض.
 - 1.12.1: صفحة المنتج بتعيد المحاولة (loadWithRetry) وبتبلّغ الفشل لـ/api/client-error (سجل client_load_failed). تظليل الخيار المختار بـapp/selected-choice.css (آخر CSS). سطر «تطوير: محمود الكركي» بآخر StoreFooter برابط للموقع التعريفي.
 - 1.12.0: الموقع التعريفي للمنصة site/public/index.html على Worker الـassets store-platform-site (wrangler.site.jsonc)، بينشر بمهمة platform-site. التواصل والأسعار من CONSTANTS بأول سكربت الصفحة.
