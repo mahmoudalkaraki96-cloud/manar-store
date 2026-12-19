@@ -58,7 +58,7 @@ function monRender(){
  const orb=$('monOrb');orb.className='monOrb'+(d.level==='good'?'':' '+d.level);orb.textContent=d.level==='good'?'✓':d.level==='warn'?'!':'✕';
  const bad=d.alerts.filter(a=>a.level==='bad').length,warn=d.alerts.filter(a=>a.level==='warn').length;
  $('monTitle').textContent=d.level==='good'?'كل إشي تمام':d.level==='warn'?'في إشي بدّه انتباه':'في مشكلة لازم تنحل';
- $('monSummary').textContent=!s?'لسا ما وصلت أول بيانات متابعة.':(s.stores||[]).length+' متاجر · '+(bad?bad+' مشكلة · ':'')+(warn?warn+' تنبيه · ':'')+'كل المواقع '+((s.stores||[]).every(x=>x.checks&&x.checks.storefront&&x.checks.storefront.up)?'شغّالة':'مش كلها شغّالة');
+ $('monSummary').textContent=!s?'لسا ما وصلت أول بيانات متابعة.':(s.stores||[]).length+' متاجر · '+(bad?bad+' مشكلة · ':'')+(warn?warn+' تنبيه · ':'')+'كل المواقع '+((s.stores||[]).every(x=>x.checks&&x.checks.storefront&&x.checks.storefront.up)?'شغّالة':'مش كلها شغّالة')+((s.stores||[]).some(x=>x.checks&&x.checks.images&&!x.checks.images.up)?' · في صور مش طالعة':'');
  $('monUpdated').textContent=s?'آخر تحديث: '+monAgo(s.collectedAt)+' ('+date(s.collectedAt)+')':'بانتظار أول تحديث';
  const alerts=$('monAlerts');alerts.replaceChildren();for(const a of d.alerts){const box=el('div',null,'monAlert '+a.level),t=el('div');box.append(el('i',a.level==='bad'?'⛔':a.level==='warn'?'⚠️':'ℹ️'));t.append(el('b',a.title),el('span',a.detail));box.append(t);alerts.append(box)}
  const kpis=$('monKpis');kpis.replaceChildren();
@@ -66,7 +66,7 @@ function monRender(){
  const stores=s.stores||[],sum=f=>stores.reduce((t,x)=>t+(Number(f(x))||0),0);
  const req=sum(x=>x.storefront&&x.storefront.requests24h),errs=sum(x=>x.storefront&&x.storefront.errors24h),rate=req?errs/req:0;
  const kpi=(label,value,sub,tone)=>{const k=el('div',null,'monKpi'+(tone?' '+tone:''));k.append(el('span',label),el('strong',value),el('small',sub));kpis.append(k)};
- kpi('زوار اليوم',monNum(sum(x=>x.visitorsToday)),'كل المتاجر');
+ const visKnown=stores.some(x=>x.visitorsToday!=null);kpi('زوار اليوم',visKnown?monNum(sum(x=>x.visitorsToday)):'—',visKnown?'كل المتاجر':'بدها صلاحية Zone Analytics للمفتاح');
  kpi('طلبات اليوم',monNum(sum(x=>x.orders&&x.orders.today)),monMoney(sum(x=>x.orders&&x.orders.todayTotal)));
  kpi('مبيعات آخر 7 أيام',monMoney(sum(x=>x.orders&&x.orders.weekTotal)),monNum(sum(x=>x.orders&&x.orders.week))+' طلب');
  kpi('نسبة الأخطاء',monPct(rate),monNum(errs)+' من '+monShort(req)+' طلب',rate>=0.05?'bad':rate>=0.01?'warn':'good');
@@ -76,6 +76,7 @@ function monRender(){
   const card=el('article',null,'monStore'),head=el('div',null,'monStoreHead'),t=el('div');t.append(el('b',st.name),el('small',(st.storefrontUrl||'').replace(/^https:\/\//,'')));head.append(t);
   const pills=el('div',null,'monPills');const c=st.checks||{};
   if(c.storefront)pills.append(monPillEl(c.storefront.up?'المتجر شغّال · '+c.storefront.ms+'ms':'المتجر واقع',c.storefront.up?(c.storefront.ms>4000?'warn':''):'bad'));
+  if(c.images)pills.append(monPillEl(c.images.up?'الصور شغّالة':'الصور مش طالعة',c.images.up?'':'bad'));
   if(c.admin)pills.append(monPillEl(c.admin.up?'اللوحة شغّالة':'اللوحة واقعة',c.admin.up?'':'bad'));
   if(st.version)pills.append(monPillEl('v'+st.version,'gray'));head.append(pills);card.append(head);
   const zone=(s.zones||[]).find(z=>z.name===st.zone);card.append(monChart(st.storefront&&st.storefront.daily,zone&&zone.traffic));

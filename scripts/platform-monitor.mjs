@@ -45,6 +45,25 @@ async function check(url) {
     return {status: 0, ms: Date.now() - started, up: false, error: String(error.name || 'failed')};
   }
 }
+// 1.13.1: images are checked separately (R2 can stop while the pages still load). Up to 3 real product
+// images per store, with a unique query so the check reads R2 and not a cached copy.
+async function checkImages(storefrontUrl, databaseId) {
+  if (!storefrontUrl || !/^[a-f0-9-]{36}$/.test(databaseId || '')) return null;
+  const rows = await client.query(databaseId, "SELECT m.url FROM product_media m JOIN products p ON p.id=m.product_id WHERE p.active=1 AND m.media_type='image' AND m.url LIKE '/media/%' ORDER BY p.updated_at DESC,m.is_primary DESC LIMIT 3");
+  const urls = rows[0].results.map(r => r.url);
+  if (!urls.length) return null;
+  const results = await Promise.all(urls.map(async path => {
+    const started = Date.now();
+    try {
+      const response = await fetch(new URL(path, storefrontUrl).href + (path.includes('?') ? '&' : '?') + '_monitor=' + now, {signal: AbortSignal.timeout(20000), headers: {'user-agent': 'store-platform-monitor'}});
+      const type = response.headers.get('content-type') || '';
+      await response.arrayBuffer();
+      return {ok: response.status === 200 && /^(image|video)\//.test(type), status: response.status, ms: Date.now() - started};
+    } catch (error) { return {ok: false, status: 0, ms: Date.now() - started}; }
+  }));
+  const ok = results.filter(r => r.ok).length;
+  return {checked: results.length, ok, up: ok === results.length, status: results.find(r => !r.ok)?.status ?? 200, ms: Math.max(...results.map(r => r.ms))};
+}
 const iso = ms => new Date(ms).toISOString();
 const day = ms => iso(ms).slice(0, 10);
 
@@ -113,8 +132,9 @@ function zoneFor(url) {
 }
 
 const storeSnapshots = await Promise.all(stores.map(async store => {
-  const [storefrontCheck, adminCheck, orders] = await Promise.all([
+  const [storefrontCheck, adminCheck, imagesCheck, orders] = await Promise.all([
     check(store.storefrontUrl), check(store.adminUrl),
+    section('images_' + store.id, () => checkImages(store.storefrontUrl, store.databaseId)),
     section('orders_' + store.id, async () => {
       if (!/^[a-f0-9-]{36}$/.test(store.databaseId || '')) return null;
       const result = await client.query(store.databaseId,
@@ -132,7 +152,7 @@ const storeSnapshots = await Promise.all(stores.map(async store => {
   return {
     id: store.id, name: store.name, version: store.version, adminVersion: store.adminVersion,
     storefrontUrl: store.storefrontUrl, adminUrl: store.adminUrl,
-    checks: {storefront: storefrontCheck, admin: adminCheck},
+    checks: {storefront: storefrontCheck, admin: adminCheck, images: imagesCheck},
     storefront: workerStats(store.storefrontWorker), admin: workerStats(store.adminWorker),
     orders,
     database: {name: store.databaseName, bytes: db?.file_size ?? null, rowsRead24h: dbDay?.sum.rowsRead ?? null, rowsWritten24h: dbDay?.sum.rowsWritten ?? null, queries24h: dbDay ? dbDay.sum.readQueries + dbDay.sum.writeQueries : null},
