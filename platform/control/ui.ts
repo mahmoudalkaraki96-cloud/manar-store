@@ -2,6 +2,7 @@ import {accountsScript,accountsStyle} from './accounts-ui';
 import {themesScript,themesStyle} from './themes-ui';
 import {publishingCss,publishingMarkup,publishingScript} from "./publishing-ui";
 import {accessMarkup,accessScript,accessStyle} from "./console-auth-ui";
+import {monitorCss,monitorMarkup,monitorScript} from "./monitor-ui";
 // 1.11.0: the console rebuilt as the company's store tool: a card per store with its license and state,
 // a store page (license, closing, accounts, theme, history) and a wizard that opens a new store in one step.
 export const html=String.raw`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>منصة المتاجر</title><style>
@@ -42,9 +43,9 @@ dl.info{display:grid;grid-template-columns:130px minmax(0,1fr);gap:10px;margin:0
 .footer{font-size:11px;color:#8b99a2;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:26px}
 .mobileBar{display:none}
 @media(max-width:900px){.shell{display:block}.sidebar{position:static;height:auto;padding:14px 14px 10px;gap:12px}.sideFoot{display:none}.brand small{display:none}.nav{display:flex;overflow:auto;gap:4px}.nav button{white-space:nowrap;padding:9px 12px;font-size:13px}.main{padding:20px 14px 30px}.top h1{font-size:22px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0 14px}.kpi{padding:13px}.kpi strong{font-size:24px}.grid{grid-template-columns:minmax(0,1fr)}.periods{grid-template-columns:repeat(3,minmax(0,1fr))}.two{grid-template-columns:1fr;gap:0}dl.info{grid-template-columns:100px minmax(0,1fr)}#detailBody{padding:14px 12px 40px}.drawerHead{padding:14px}.modalBody{padding:16px}.modalHeader,.modalFoot{padding:16px}.modal{max-height:94dvh;overflow:auto}}
-${publishingCss}${accountsStyle}${themesStyle}${accessStyle}</style></head><body><div class="shell">
+${publishingCss}${monitorCss}${accountsStyle}${themesStyle}${accessStyle}</style></head><body><div class="shell">
 <aside class="sidebar"><div class="brand"><div class="mark">▦</div><div><b>منصة المتاجر</b><small>إدارة الشركة للمتاجر والتراخيص</small></div></div>
-<nav class="nav"><button class="on" data-page="stores">▦ المتاجر</button><button data-page="publish">↑ التحديثات</button><button data-page="audit">≡ سجل الحركات</button><button data-page="access">🔒 الدخول</button></nav>
+<nav class="nav"><button class="on" data-page="stores">▦ المتاجر</button><button data-page="monitor">◉ المتابعة</button><button data-page="publish">↑ التحديثات</button><button data-page="audit">≡ سجل الحركات</button><button data-page="access">🔒 الدخول</button></nav>
 <div class="sideFoot"><span id="owner">جارٍ التحقق من الجلسة…</span><br><span id="version"></span></div></aside>
 <main class="main">
 <div id="message" class="notice hidden" role="status"></div>
@@ -55,7 +56,7 @@ ${publishingCss}${accountsStyle}${themesStyle}${accessStyle}</style></head><body
 <div class="notice">قرار الإغلاق أو التجديد بيوصل المتجر خلال دقائق. لما يخلص الترخيص، المتجر بيضل شغّال <b id="graceDays">3</b> أيام مهلة وبعدها بيتسكّر لحاله. الإغلاق ما بيمسح ولا إشي من بيانات المتجر.</div>
 </section>
 <section class="hidden" id="auditPage"><header class="top"><div><span class="eyebrow">المنصة</span><h1>سجل الحركات</h1></div></header><div class="card"><div id="auditRows" class="stepsList"></div></div></section>
-${publishingMarkup}${accessMarkup}
+${monitorMarkup}${publishingMarkup}${accessMarkup}
 <footer class="footer"><span>كل متجر بقاعدة بيانات وصور مستقلة. هاي اللوحة ما بتعرض بيانات زبائن المتاجر.</span></footer>
 </main></div>
 <dialog class="drawer" id="details"><div class="drawerHead"><div class="tile" id="detailTile"></div><div><h2 id="detailName"></h2><div class="muted ltr" id="detailSub"></div></div><button type="button" class="x" data-close="details" aria-label="إغلاق">×</button></div><div id="detailBody"></div></dialog>
@@ -135,7 +136,7 @@ function render(){
  if(selected&&$('details').open)renderStoreTop();
 }
 async function refresh(){if(busy)return;busy=true;try{const [d,s]=await Promise.all([api('/api/dashboard'),api('/api/state')]);dash=d;state={...s,stores:d.stores};render();message('')}catch(e){message(e.message,true)}finally{busy=false}}
-function setPage(next){page=next;for(const name of ['stores','publish','audit','access'])$(name+'Page').classList.toggle('hidden',name!==next);document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('on',b.dataset.page===next));if(next==='publish')void refreshPublishing();if(next==='access')void refreshAccess()}
+function setPage(next){page=next;for(const name of ['stores','monitor','publish','audit','access'])$(name+'Page').classList.toggle('hidden',name!==next);document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('on',b.dataset.page===next));if(next==='publish')void refreshPublishing();if(next==='monitor')void refreshMonitor();if(next==='access')void refreshAccess()}
 async function act(button,work,done){button.disabled=true;try{await work();await refresh();if(done)toast(done)}catch(e){toast(e.message)}finally{button.disabled=false}}
 function section(title,id){const box=el('section',null,'section');if(id)box.id=id;box.append(el('h3',title));return box}
 function renderStoreTop(){
@@ -187,5 +188,6 @@ document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=filt
 $('search').oninput=render;$('refresh').onclick=refresh;
 ${accountsScript}${themesScript}${accessScript}
 ${publishingScript}
-void refresh();setInterval(()=>{if(!document.hidden&&!$('wizard').open&&!($('details').open&&$('details').contains(document.activeElement)&&document.activeElement.tagName==='INPUT')){void refresh();if(page==='publish')void refreshPublishing()}},20000)})();
+${monitorScript}
+void refresh();setInterval(()=>{if(!document.hidden&&!$('wizard').open&&!($('details').open&&$('details').contains(document.activeElement)&&document.activeElement.tagName==='INPUT')){void refresh();if(page==='publish')void refreshPublishing();if(page==='monitor'&&(!refreshMonitor.at||Date.now()-refreshMonitor.at>120000)){refreshMonitor.at=Date.now();void refreshMonitor()}}},20000)})();
 </script></body></html>`;

@@ -1,4 +1,5 @@
 import {accountsApi} from './accounts-api';
+import {monitorApi} from './monitor-api';
 import {themesApi} from './themes-api';
 import {publishingApi} from "./publishing-api";
 import {groupProvisioningJobs} from "./job-history";
@@ -27,6 +28,7 @@ export default {async fetch(request:Request,env:Env):Promise<Response>{
  if(/^\/api\/stores\/[a-z0-9-]+\/admin-accounts/.test(url.pathname))return accountsApi(request,env,actor);
  if(/^\/api\/stores\/[a-z0-9-]+\/theme(?:\/|$)/.test(url.pathname))return themesApi(request,env,actor);
  if(url.pathname.startsWith('/api/releases'))return publishingApi(request,env,actor);
+ const monitor=await monitorApi(request,env);if(monitor)return monitor;
  const stores=await storesApi(request,env,actor);if(stores)return stores;
  if(request.method==='GET'&&url.pathname==='/api/state'){
   const [stores,jobs,events]=await Promise.all([env.PLATFORM_DB.prepare('SELECT * FROM platform_stores ORDER BY created_at DESC,id').all(),env.PLATFORM_DB.prepare('SELECT id,store_id,operation,status,stage,error_code,attempts,created_at,updated_at FROM platform_jobs ORDER BY created_at DESC LIMIT 40').all(),env.PLATFORM_DB.prepare('SELECT actor,action,store_id,details_json,created_at FROM platform_audit ORDER BY created_at DESC LIMIT 25').all()]);
