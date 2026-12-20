@@ -1,123 +1,125 @@
 {
-  "started_at": "2026-12-13T18:58:45.756693+02:00",
+  "started_at": "2026-12-20T10:58:06.423763+02:00",
   "mode": "apply",
   "status": "completed",
   "results": [
     {
-      "id": 4245,
-      "item_number": 5245,
-      "name": "مبخرة ريزون مغلفة بكرتون",
+      "id": 4327,
+      "item_number": 5327,
+      "name": "ظهرية كرتون مقوى",
       "active": 0,
       "stock_quantity": 0,
-      "price_agorot": 700,
+      "price_agorot": 600,
+      "source_id": 1498,
+      "status": "imported_draft",
+      "source_url": "https://dofesh.ps/?app=product.show.1498",
+      "images": 1,
+      "variants": 0,
+      "fields": 0
+    },
+    {
+      "source_id": 1497,
+      "status": "possible_name_match"
+    },
+    {
+      "source_id": 1496,
+      "status": "possible_name_match"
+    },
+    {
+      "source_id": 1495,
+      "status": "possible_name_match"
+    },
+    {
+      "source_id": 1494,
+      "status": "possible_name_match"
+    },
+    {
+      "source_id": 1493,
+      "status": "possible_name_match"
+    },
+    {
+      "source_id": 1492,
+      "status": "possible_name_match"
+    },
+    {
+      "source_id": 1491,
+      "status": "possible_name_match"
+    },
+    {
+      "source_id": 1490,
+      "status": "possible_name_match"
+    },
+    {
+      "source_id": 1489,
+      "status": "possible_name_match"
+    },
+    {
+      "source_id": 1488,
+      "status": "possible_name_match"
+    },
+    {
+      "source_id": 1487,
+      "status": "possible_name_match"
+    },
+    {
+      "source_id": 1486,
+      "status": "possible_name_match"
+    },
+    {
+      "source_id": 1485,
+      "status": "possible_name_match"
+    },
+    {
+      "source_id": 1484,
+      "status": "possible_name_match"
+    },
+    {
+      "source_id": 1483,
+      "status": "possible_name_match"
+    },
+    {
       "source_id": 1482,
-      "status": "imported_draft",
-      "source_url": "https://dofesh.ps/?app=product.show.1482",
-      "images": 1,
-      "variants": 0,
-      "fields": 0
+      "status": "skipped_error",
+      "reason": "ValueError"
     },
     {
-      "id": 4246,
-      "item_number": 5246,
-      "name": "مبخرة ريزن مغلفة بكرتون",
-      "active": 0,
-      "stock_quantity": 0,
-      "price_agorot": 700,
       "source_id": 1481,
-      "status": "imported_draft",
-      "source_url": "https://dofesh.ps/?app=product.show.1481",
-      "images": 1,
-      "variants": 0,
-      "fields": 0
+      "status": "skipped_error",
+      "reason": "ValueError"
     },
     {
-      "id": 4247,
-      "item_number": 5247,
-      "name": "سكرية سيراميك مميزة مقاس كبير قطر 8 سم",
-      "active": 0,
-      "stock_quantity": 0,
-      "price_agorot": 700,
       "source_id": 1480,
-      "status": "imported_draft",
-      "source_url": "https://dofesh.ps/?app=product.show.1480",
-      "images": 1,
-      "variants": 0,
-      "fields": 0
+      "status": "skipped_error",
+      "reason": "ValueError"
     },
     {
-      "id": 4248,
-      "item_number": 5248,
-      "name": "سكرية زجاج",
-      "active": 0,
-      "stock_quantity": 0,
-      "price_agorot": 400,
       "source_id": 1479,
-      "status": "imported_draft",
-      "source_url": "https://dofesh.ps/?app=product.show.1479",
-      "images": 1,
-      "variants": 0,
-      "fields": 0
+      "status": "skipped_error",
+      "reason": "ValueError"
     },
     {
-      "id": 4249,
-      "item_number": 5249,
-      "name": "سكرية زجاج مع وردة كرستال محجرة",
-      "active": 0,
-      "stock_quantity": 0,
-      "price_agorot": 700,
       "source_id": 1478,
-      "status": "imported_draft",
-      "source_url": "https://dofesh.ps/?app=product.show.1478",
-      "images": 1,
-      "variants": 0,
-      "fields": 0
+      "status": "skipped_error",
+      "reason": "ValueError"
     },
     {
       "source_id": 1477,
       "status": "possible_name_match"
     },
     {
-      "id": 4250,
-      "item_number": 5250,
-      "name": "صقلية كروم لون فضي مقاس 5 سم",
-      "active": 0,
-      "stock_quantity": 0,
-      "price_agorot": 100,
       "source_id": 1476,
-      "status": "imported_draft",
-      "source_url": "https://dofesh.ps/?app=product.show.1476",
-      "images": 1,
-      "variants": 0,
-      "fields": 0
+      "status": "skipped_error",
+      "reason": "ValueError"
     },
     {
-      "id": 4251,
-      "item_number": 5251,
-      "name": "صافية كروم لون فضي مقاس 6 سم",
-      "active": 0,
-      "stock_quantity": 0,
-      "price_agorot": 150,
       "source_id": 1475,
-      "status": "imported_draft",
-      "source_url": "https://dofesh.ps/?app=product.show.1475",
-      "images": 1,
-      "variants": 0,
-      "fields": 0
+      "status": "skipped_error",
+      "reason": "ValueError"
     },
     {
-      "id": 4252,
-      "item_number": 5252,
-      "name": "صفاية بخور نحاس قطر 6 سم",
-      "active": 0,
-      "stock_quantity": 0,
-      "price_agorot": 150,
       "source_id": 1474,
-      "status": "imported_draft",
-      "source_url": "https://dofesh.ps/?app=product.show.1474",
-      "images": 1,
-      "variants": 0,
-      "fields": 0
+      "status": "skipped_error",
+      "reason": "ValueError"
     },
     {
       "source_id": 1473,
@@ -6842,7 +6844,7 @@
       "reason": "ValueError"
     }
   ],
-  "pages": 22,
-  "cards": 1320,
-  "updated_at": "2026-12-13T20:53:27.337025+02:00"
+  "pages": 23,
+  "cards": 1336,
+  "updated_at": "2026-12-20T12:54:14.388714+02:00"
 }
