@@ -86,6 +86,14 @@ test('1.9.1: room cards appear only on the rooms theme and the cart bar photos s
  assert.match(fs.readFileSync('app/sticky-cart.css','utf8'),/\.stickyCartThumbs\{display:none\}/);
 });
 
+test('1.13.2: room cards show the section icon in a medallion only when the card has a separate photo',()=>{
+ const cards=fs.readFileSync('app/components/RoomCards.tsx','utf8'),css=fs.readFileSync('app/themes/rooms.css','utf8');
+ assert.match(cards,/medal=category\.iconUrl&&photo!==category\.iconUrl\?category\.iconUrl:""/);
+ assert.match(cards,/\{medal&&<span className="roomCardIcon" aria-hidden="true"><img src=\{medal\}/);
+ assert.match(css,/\.roomCard \.roomCardIcon img\{position:static;[^}]*transform:none!important\}/);
+ assert.match(css,/prefers-reduced-motion:reduce\)\{html\[data-theme="rooms"\] \.roomCard:hover \.roomCardIcon\{transform:none\}/);
+});
+
 test("1.9.3: rooms theme fixes phone search, shows loading and keeps scrolling light",()=>{
  const css=fs.readFileSync("app/themes/rooms.css","utf8");
  assert.match(css,/@media\(max-width:720px\)\{\s*html\[data-theme="rooms"\] \.globalSearch\{position:relative\}\s*html\[data-theme="rooms"\] \.globalSearchPanel\{position:absolute!important;top:calc\(100% \+ 8px\)!important/,"search panel opens under the search box");
