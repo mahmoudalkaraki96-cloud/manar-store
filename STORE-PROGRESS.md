@@ -2810,6 +2810,11 @@
 - rooms.css, phone only (max-width:859px): .details becomes a wrapping row — category, then price with the favourite button beside it; quantity label hidden and the input matches the 52px add button; productSectionDivider hidden (the description card has its own heading); smaller margins/padding on gallery, divider lines, variants, share row, description, reviews, policies and related products; related heading on one line.
 - Verified by injecting the CSS on live Rokon (375px): page 2848px → 2517px.
 
+## 2026-12-25 (Asia/Hebron) — ROOM-CARD-ICONS / candidate 1.13.2
+- Owner asked for category icons in Rokon, then for distinctive icons on the home "shop by section" cards.
+- Data (Rokon only, no code): 42 hand-drawn SVG icons uploaded to rokon-store-media category-icons/ and set as categories.icon_url (7 roots get duotone illustrations, 35 subcategories line icons).
+- Code: RoomCards shows the icon in a medallion (.roomCardIcon) on the label edge when the card photo is not the icon itself; rooms.css sizes for phone/desktop, hover lift, reduced-motion safe.
+
 ## 2026-12-19 (Asia/Hebron) — MONITOR-IMAGES / candidate 1.13.1
 - 1.13.0 merged (PR #186, 393d843), console deployed by bootstrap run 50477009485, first collection 50477069458; owner signed in and the live page rendered with no console errors. The GitHub CLOUDFLARE_API_TOKEN lacks zone.analytics.read (visitors) and zone settings read (SSL); owner to add them, no code change needed.
 - Owner asked to investigate storefront exceptions. Observability telemetry API is 403 for the local OAuth token; an 8-minute wrangler tail of both storefronts caught nothing. Hourly GraphQL: exceptions concentrated 2026-12-18 11:00–22:00 UTC (manar up to 290/h, rokon up to 111/h); R2 GetObject had zero successful reads that day until 22:00 UTC, i.e. the account-level R2 stop (10042). Since 00:00 UTC 19/12 ≈0 (manar 6, rokon 4 in 12h). /product-images/ in worker/index.ts throws when R2 fails; not changed since the image can't load anyway.

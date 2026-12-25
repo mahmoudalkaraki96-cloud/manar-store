@@ -71,6 +71,7 @@
 - الزوار والمشاهدات.
 - الموردون والمشتريات.
 - صفحة الطلب الخاصة: جدول order_tracking_keys (1.10.6) من worker/order-page.ts، الصفحة app/order/[key]/page.tsx، والرابط بالإدارة من profile.publicOrigin.
+- 1.13.2: كروت «تسوّق حسب القسم» (RoomCards، ثيم rooms) بتعرض icon_url تبع القسم بدائرة .roomCardIcon فوق الـlabel لما يكون في صورة غيرها؛ أيقونات ركن على R2 category-icons/.
 - 1.13.1: المتابعة بتفحص 3 صور منتجات حقيقية لكل متجر (checkImages بـscripts/platform-monitor.mjs، checks.images) وتنبيه «الصور مش طالعة» بـmonitor-model.ts.
 - 1.13.0: صفحة «المتابعة» بلوحة المنصة: scripts/platform-monitor.mjs (مهمة platform-monitor.yml كل 30 دقيقة) بيكتب لقطة بجدول platform_monitor، والعرض من GET /api/monitor (monitor-api.ts) والتنبيهات وحدود الخطة بـmonitor-model.ts والواجهة monitor-ui.ts.
 - 1.12.2: تعديل بيانات الزبون بالطلب من اللوحة (body.customer في worker/order-edit.ts مع customerDetails وسجل order.customer_edit، والواجهة .orderCustomerEdit في OrdersPanel). أزرار تواصل معنا بفوتر ثيم الغرف صارت شفافة بدل أبيض على أبيض.
