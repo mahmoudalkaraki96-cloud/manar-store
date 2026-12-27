@@ -1,21 +1,138 @@
 {
-  "started_at": "2026-12-20T10:58:06.423763+02:00",
+  "started_at": "2026-12-27T11:46:49.564357+02:00",
   "mode": "apply",
   "status": "completed",
   "results": [
     {
-      "id": 4327,
-      "item_number": 5327,
-      "name": "ظهرية كرتون مقوى",
+      "id": 4403,
+      "item_number": 5403,
+      "name": "ظهرية خشب 3 قطعة اقواس دب بني وبيج",
       "active": 0,
       "stock_quantity": 0,
-      "price_agorot": 600,
-      "source_id": 1498,
+      "price_agorot": 150,
+      "source_id": 1510,
       "status": "imported_draft",
-      "source_url": "https://dofesh.ps/?app=product.show.1498",
-      "images": 1,
-      "variants": 0,
-      "fields": 0
+      "source_url": "https://dofesh.ps/?app=product.show.1510",
+      "images": 2,
+      "variants": 3,
+      "fields": 1
+    },
+    {
+      "id": 4404,
+      "item_number": 5404,
+      "name": "ظهرية خشب بطة ابيض وعنابي",
+      "active": 0,
+      "stock_quantity": 0,
+      "price_agorot": 150,
+      "source_id": 1506,
+      "status": "imported_draft",
+      "source_url": "https://dofesh.ps/?app=product.show.1506",
+      "images": 2,
+      "variants": 3,
+      "fields": 1
+    },
+    {
+      "id": 4405,
+      "item_number": 5405,
+      "name": "ظهرية خشب بيج واخضر دب الغيمة",
+      "active": 0,
+      "stock_quantity": 0,
+      "price_agorot": 150,
+      "source_id": 1505,
+      "status": "imported_draft",
+      "source_url": "https://dofesh.ps/?app=product.show.1505",
+      "images": 2,
+      "variants": 3,
+      "fields": 1
+    },
+    {
+      "id": 4406,
+      "item_number": 5406,
+      "name": "ظهرية خشب 3 قطعة ثيم حيوانات الغابة",
+      "active": 0,
+      "stock_quantity": 0,
+      "price_agorot": 150,
+      "source_id": 1504,
+      "status": "imported_draft",
+      "source_url": "https://dofesh.ps/?app=product.show.1504",
+      "images": 2,
+      "variants": 3,
+      "fields": 1
+    },
+    {
+      "id": 4407,
+      "item_number": 5407,
+      "name": "ظهرية خشب توام بيبي دبين ازرق",
+      "active": 0,
+      "stock_quantity": 0,
+      "price_agorot": 150,
+      "source_id": 1503,
+      "status": "imported_draft",
+      "source_url": "https://dofesh.ps/?app=product.show.1503",
+      "images": 2,
+      "variants": 3,
+      "fields": 2
+    },
+    {
+      "id": 4408,
+      "item_number": 5408,
+      "name": "ظهرية خشب دبدوبة زهري",
+      "active": 0,
+      "stock_quantity": 0,
+      "price_agorot": 150,
+      "source_id": 1502,
+      "status": "imported_draft",
+      "source_url": "https://dofesh.ps/?app=product.show.1502",
+      "images": 2,
+      "variants": 3,
+      "fields": 2
+    },
+    {
+      "id": 4409,
+      "item_number": 5409,
+      "name": "ظهرية خشب ارنوبة القمر لون عنابي",
+      "active": 0,
+      "stock_quantity": 0,
+      "price_agorot": 150,
+      "source_id": 1501,
+      "status": "imported_draft",
+      "source_url": "https://dofesh.ps/?app=product.show.1501",
+      "images": 2,
+      "variants": 3,
+      "fields": 2
+    },
+    {
+      "id": 4410,
+      "item_number": 5410,
+      "name": "ظهرية خشب حصان اخضر",
+      "active": 0,
+      "stock_quantity": 0,
+      "price_agorot": 150,
+      "source_id": 1500,
+      "status": "imported_draft",
+      "source_url": "https://dofesh.ps/?app=product.show.1500",
+      "images": 2,
+      "variants": 3,
+      "fields": 2
+    },
+    {
+      "id": 4411,
+      "item_number": 5411,
+      "name": "ظهرية خشب بيج واخضر دب مع بالون",
+      "active": 0,
+      "stock_quantity": 0,
+      "price_agorot": 150,
+      "source_id": 1499,
+      "status": "imported_draft",
+      "source_url": "https://dofesh.ps/?app=product.show.1499",
+      "images": 2,
+      "variants": 3,
+      "fields": 2
+    },
+    {
+      "source_id": 1498,
+      "status": "skipped_error",
+      "reason": "ValueError"
     },
     {
       "source_id": 1497,
@@ -486,7 +603,8 @@
     },
     {
       "source_id": 1395,
-      "status": "possible_name_match"
+      "status": "possible_name_match",
+      "name": "سيارة حديد ميني كوبر"
     },
     {
       "source_id": 1394,
@@ -6845,6 +6963,6 @@
     }
   ],
   "pages": 23,
-  "cards": 1336,
-  "updated_at": "2026-12-20T12:54:14.388714+02:00"
+  "cards": 1345,
+  "updated_at": "2026-12-27T13:43:47.006679+02:00"
 }
