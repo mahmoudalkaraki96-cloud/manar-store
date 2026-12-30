@@ -9846,3 +9846,180 @@
 ### 2026-12-30 (Asia/Hebron) — DOFESH-WEEKLY-FIX
 - بطلب المالك: مقارنة دوفش واستيراد الجديد وتصفير النافد بمنار. الفحص الأسبوعي كان يتخطى كل المنتجات الموجودة منذ 2026-10-20 لسببين: اسم الصنف مكرر بعنصري h1، وجملة النفاد عند دوفش مختلفة عن الجملة التي يبحث عنها السكربت.
 - الإصلاح بـtools/dofesh_weekly.py: قبول العنوان المكرر المتطابق، مطابقة جملة دوفش حرفيًا، عدم استيراد صنف نافد، كتابة سبب كل تخطٍ، وفشل التشغيل إذا لم يُفحص أغلب الأصناف أو إذا ظهر أكثر من نصفها نافدًا. لا حذف ولا إخفاء ولا زيادة مخزون. ليس تحديثًا للموقع ولا يرفع VERSION.
+
+
+### 2026-12-30T18:15:05.584826+02:00 — DOFESH-WEEKLY
+- completed / apply؛ التقرير docs/dofesh-weekly/latest.json. لا زيادة مخزون ولا نشر ولا تعديل أسعار.
+- {"id": 4423, "item_number": 5423, "name": "سكرية كرستال صافي مقاس 6.5cm", "active": 0, "stock_quantity": 0, "price_agorot": 700, "source_id": 1517, "status": "imported_draft", "source_url": "https://dofesh.ps/?app=product.show.1517", "images": 1, "variants": 0, "fields": 0}
+- {"id": 4424, "item_number": 5424, "name": "علبة اكريلك صافي مع قاعدة مميزة مقاس (10*10*15)", "active": 0, "stock_quantity": 0, "price_agorot": 1100, "source_id": 1516, "status": "imported_draft", "source_url": "https://dofesh.ps/?app=product.show.1516", "images": 1, "variants": 0, "fields": 0}
+- {"id": 4425, "item_number": 5425, "name": "ظهرية دب ازرق وبيج 3 قطعة", "active": 0, "stock_quantity": 0, "price_agorot": 150, "source_id": 1515, "status": "imported_draft", "source_url": "https://dofesh.ps/?app=product.show.1515", "images": 2, "variants": 3, "fields": 2}
+- {"id": 4426, "item_number": 5426, "name": "لايكرا مقاس متر لون ازرق بيبي", "active": 0, "stock_quantity": 0, "price_agorot": 1500, "source_id": 1514, "status": "imported_draft", "source_url": "https://dofesh.ps/?app=product.show.1514", "images": 1, "variants": 0, "fields": 0}
+- {"id": 4427, "item_number": 5427, "name": "لايكرا مقاس متر لون بيج فاتح", "active": 0, "stock_quantity": 0, "price_agorot": 1500, "source_id": 1513, "status": "imported_draft", "source_url": "https://dofesh.ps/?app=product.show.1513", "images": 1, "variants": 0, "fields": 0}
+- {"id": 4428, "item_number": 5428, "name": "لايكرا عرض متر لون زهري بارد", "active": 0, "stock_quantity": 0, "price_agorot": 1500, "source_id": 1512, "status": "imported_draft", "source_url": "https://dofesh.ps/?app=product.show.1512", "images": 1, "variants": 0, "fields": 0}
+- {"id": 4429, "item_number": 5429, "name": "لايكرا مقاس متر لون اخضر فستقي", "active": 0, "stock_quantity": 0, "price_agorot": 1500, "source_id": 1511, "status": "imported_draft", "source_url": "https://dofesh.ps/?app=product.show.1511", "images": 1, "variants": 0, "fields": 0}
+- {"id": 4430, "item_number": 5430, "name": "ظهرية دب بلالين ازرق", "active": 0, "stock_quantity": 0, "price_agorot": 150, "source_id": 1509, "status": "imported_draft", "source_url": "https://dofesh.ps/?app=product.show.1509", "images": 2, "variants": 3, "fields": 3}
+- {"id": 4431, "item_number": 5431, "name": "ظهرية خشب بنت البرتقال", "active": 0, "stock_quantity": 0, "price_agorot": 150, "source_id": 1508, "status": "imported_draft", "source_url": "https://dofesh.ps/?app=product.show.1508", "images": 2, "variants": 3, "fields": 1}
+- {"id": 4432, "item_number": 5432, "name": "ظهرية خشب فيل مورد ازرق", "active": 0, "stock_quantity": 0, "price_agorot": 150, "source_id": 1507, "status": "imported_draft", "source_url": "https://dofesh.ps/?app=product.show.1507", "images": 2, "variants": 3, "fields": 2}
+- {"source_id": 1497, "status": "possible_name_match"}
+- {"source_id": 1496, "status": "possible_name_match"}
+- {"source_id": 1495, "status": "possible_name_match"}
+- {"source_id": 1494, "status": "possible_name_match"}
+- {"source_id": 1493, "status": "possible_name_match"}
+- {"source_id": 1492, "status": "possible_name_match"}
+- {"source_id": 1491, "status": "possible_name_match"}
+- {"source_id": 1490, "status": "possible_name_match"}
+- {"source_id": 1489, "status": "possible_name_match"}
+- {"source_id": 1488, "status": "possible_name_match"}
+- {"source_id": 1487, "status": "possible_name_match"}
+- {"source_id": 1486, "status": "possible_name_match"}
+- {"source_id": 1485, "status": "possible_name_match"}
+- {"source_id": 1484, "status": "possible_name_match"}
+- {"source_id": 1483, "status": "possible_name_match"}
+- {"source_id": 1477, "status": "possible_name_match"}
+- {"source_id": 1446, "status": "skipped_error", "reason": "invalid_price"}
+- {"source_id": 1443, "status": "possible_name_match"}
+- {"source_id": 1442, "status": "possible_name_match"}
+- {"source_id": 1441, "status": "possible_name_match"}
+- {"source_id": 1440, "status": "possible_name_match"}
+- {"source_id": 1439, "status": "possible_name_match"}
+- {"source_id": 1429, "status": "possible_name_match"}
+- {"source_id": 1415, "status": "possible_name_match"}
+- {"source_id": 1400, "product_id": 1309, "item_number": 2309, "name": "سيارة حديد ميني كوبر", "status": "zeroed", "before_stock": 9998, "product_zeroed": true, "variants": []}
+- {"source_id": 1395, "status": "unavailable"}
+- {"source_id": 1352, "product_id": 1258, "item_number": 2258, "name": "شبر ديور 40متر", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 1350, "product_id": 1256, "item_number": 2256, "name": "شبر ديور 40متر", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 1349, "product_id": 1255, "item_number": 2255, "name": "شبر ديور 40متر", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 1348, "product_id": 1254, "item_number": 2254, "name": "شبر ديور 40 متر", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 1309, "status": "skipped_error", "reason": "SupplierMissing"}
+- {"source_id": 1250, "status": "skipped_error", "reason": "SupplierMissing"}
+- {"source_id": 1249, "product_id": 279, "item_number": 1279, "name": "شمتة اكريلك صافي مقاس 20*16*8", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 1248, "product_id": 280, "item_number": 1280, "name": "مبخرة الكتروني ارتفاع 13 سم", "status": "zeroed", "before_stock": 9999, "product_zeroed": true, "variants": []}
+- {"source_id": 1247, "product_id": 281, "item_number": 1281, "name": "مبخرة مزخرفة وشح بني", "status": "zeroed", "before_stock": 9993, "product_zeroed": true, "variants": []}
+- {"source_id": 1246, "status": "skipped_error", "reason": "SupplierMissing"}
+- {"source_id": 1222, "product_id": 305, "item_number": 1305, "name": "شبر ستان 2.5سم لون بيج", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 1199, "product_id": 327, "item_number": 1327, "name": "عطر يارا غطاء خشبي مغلفة", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 1198, "product_id": 328, "item_number": 1328, "name": "بخاخ 5 مل زجاج", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 1190, "product_id": 333, "item_number": 1333, "name": "ورد زيتون", "status": "zeroed", "before_stock": 9998, "product_zeroed": true, "variants": []}
+- {"source_id": 1187, "status": "skipped_error", "reason": "simple_price_not_verified"}
+- {"source_id": 1186, "status": "skipped_error", "reason": "simple_price_not_verified"}
+- {"source_id": 1185, "product_id": 148, "item_number": 1148, "name": "علاقة فضي معدنية (50 حبة )", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 1184, "product_id": 338, "item_number": 1338, "name": "ورد كالا", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 1177, "product_id": 345, "item_number": 1345, "name": "راس لتلبيسة الذهب مع ايد", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 1148, "product_id": 367, "item_number": 1367, "name": "صندوق كرتون مع قاطع 24 لون سكري", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 1097, "product_id": 415, "item_number": 1415, "name": "عرق لولو للمسكات", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 1095, "product_id": 417, "item_number": 1417, "name": "عطر جوتشي 30 مل", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 1087, "product_id": 1313, "item_number": 2313, "name": "تيبل لامب مقاس 12 سم ابيض مميز 12 قطعة", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": [{"id": 191, "stock_quantity": 10000, "name": "12 حبة"}]}
+- {"source_id": 1083, "product_id": 113, "item_number": 1113, "name": "حبل ايد لولو للطابة الاكريلك", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 1082, "product_id": 114, "item_number": 1114, "name": "سترس محجر 10 متر", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 1073, "product_id": 193, "item_number": 1193, "name": "كيس جوتشي مع خيط رفيع", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": [{"id": 200, "stock_quantity": 10000, "name": "10 حبة"}, {"id": 201, "stock_quantity": 10000, "name": "50 حبة"}, {"id": 202, "stock_quantity": 10000, "name": "100 حبة"}]}
+- {"source_id": 1051, "product_id": 441, "item_number": 1441, "name": "شبر ستان نص سانتي", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 1050, "product_id": 442, "item_number": 1442, "name": "شبر ستان نص سانتي", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 1024, "status": "skipped_error", "reason": "SupplierMissing"}
+- {"source_id": 1009, "product_id": 480, "item_number": 1480, "name": "طقم صواني خشب 2 قطعة", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 1001, "product_id": 488, "item_number": 1488, "name": "ورد اضاليا حبة كبيرة", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": [{"id": 702, "stock_quantity": 10000, "name": "بالحبة"}, {"id": 703, "stock_quantity": 10000, "name": "10 حبة"}, {"id": 704, "stock_quantity": 10000, "name": "50 حبة"}]}
+- {"source_id": 958, "product_id": 528, "item_number": 1528, "name": "ورد اضاليا للتزيين حجم صغير", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 941, "status": "skipped_error", "reason": "SupplierMissing"}
+- {"source_id": 923, "product_id": 557, "item_number": 1557, "name": "علبة PVC شفاف مقاس (12*12*15)", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": [{"id": 3844, "stock_quantity": 10000, "name": "بالحبة"}, {"id": 3845, "stock_quantity": 10000, "name": "10حبة"}, {"id": 3846, "stock_quantity": 10000, "name": "50 حبة"}]}
+- {"source_id": 907, "product_id": 573, "item_number": 1573, "name": "ببيونة 2 سم (100)حبة", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 897, "product_id": 582, "item_number": 1582, "name": "شير محزز 2.5سم", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 896, "product_id": 583, "item_number": 1583, "name": "شبر محزز اخضر فاتح 2.5 سم 100متر", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 889, "product_id": 589, "item_number": 1589, "name": "فواح مربع عطر الياسمين مع وردة حجر", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 877, "product_id": 601, "item_number": 1601, "name": "معطر جو مع غطاء جلد مميز", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 875, "product_id": 602, "item_number": 1602, "name": "صندوق كرتون مدور مقاس (30*30*40)", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 873, "product_id": 604, "item_number": 1604, "name": "مبخرة محارة حجر وزجاج", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 853, "product_id": 623, "item_number": 1623, "name": "سيراميك مغناطيس للثلاجة 7.5 سم", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 850, "product_id": 127, "item_number": 1127, "name": "ريش ابيض", "status": "zeroed", "before_stock": 9999, "product_zeroed": true, "variants": []}
+- {"source_id": 834, "product_id": 636, "item_number": 1636, "name": "شبر تول معرق بيج 25 متر", "status": "zeroed", "before_stock": 9999, "product_zeroed": true, "variants": []}
+- {"source_id": 830, "product_id": 640, "item_number": 1640, "name": "عطر yara moi", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 829, "product_id": 641, "item_number": 1641, "name": "علبة كرتون للمسك", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 827, "product_id": 642, "item_number": 1642, "name": "علبة اكريلك شفاف مقاس (8*8*8)", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 821, "product_id": 646, "item_number": 1646, "name": "مبخرة الكتروني", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 817, "product_id": 650, "item_number": 1650, "name": "مبخرة شرفتونا جدلة", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 816, "product_id": 651, "item_number": 1651, "name": "مبخرة شرفتونا اسود", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 805, "product_id": 661, "item_number": 1661, "name": "اية الكرسي كرستال قياس 11*8.5", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 799, "product_id": 667, "item_number": 1667, "name": "بكلة ستان زيتي", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 798, "product_id": 668, "item_number": 1668, "name": "بكلة ستان نود", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 796, "product_id": 670, "item_number": 1670, "name": "بكلة ستان ذهبي", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 785, "product_id": 679, "item_number": 1679, "name": "زجاج كرستال مقلوب مقاس(9*4.5) (كبير)", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 784, "product_id": 680, "item_number": 1680, "name": "كرستال مقلوب مقاس (8*3.5cm) صغير", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 780, "product_id": 684, "item_number": 1684, "name": "علبة زجاج لزيت الزيتون", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 776, "product_id": 688, "item_number": 1688, "name": "مسك اصلي بخاخ 30 مل", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 772, "product_id": 691, "item_number": 1691, "name": "اكسسوار محجر", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 767, "product_id": 695, "item_number": 1695, "name": "لولو حبة كاملة 8 مل", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 748, "product_id": 713, "item_number": 1713, "name": "مسبحة كرستال 33 خرزة", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 737, "product_id": 722, "item_number": 1722, "name": "حمالة معطر الجو", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": [{"id": 972, "stock_quantity": 10000, "name": "مع معطر"}, {"id": 973, "stock_quantity": 10000, "name": "بدون معطر"}]}
+- {"source_id": 707, "product_id": 742, "item_number": 1742, "name": "صينية خشب", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 696, "product_id": 751, "item_number": 1751, "name": "علب دبل شكل بطة", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 661, "status": "skipped_error", "reason": "SupplierMissing"}
+- {"source_id": 654, "status": "skipped_error", "reason": "SupplierMissing"}
+- {"source_id": 628, "product_id": 803, "item_number": 1803, "name": "دب قماش 4سم", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 615, "product_id": 813, "item_number": 1813, "name": "مسك طهارة 3مل الأصلي زهري", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 607, "product_id": 818, "item_number": 1818, "name": "ورد فلل 60 حبة بالبكيت", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 606, "product_id": 819, "item_number": 1819, "name": "سبح كرستال اسود 33خرزة", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 605, "product_id": 820, "item_number": 1820, "name": "سبح كرستال اخضر 33خرزة", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 597, "product_id": 822, "item_number": 1822, "name": "صندوق كرتون لاب توب مقاس كبير (43*22*8)", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 588, "product_id": 829, "item_number": 1829, "name": "ختم عثماني سلكون", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 586, "product_id": 831, "item_number": 1831, "name": "ختم عثماني", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 576, "product_id": 175, "item_number": 1175, "name": "سكرية اكريلك لولي مقاس (7*5سم)", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 569, "product_id": 67, "item_number": 1067, "name": "اسوارة للتوزيعات  قطر6سم", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 563, "status": "skipped_error", "reason": "simple_price_not_verified"}
+- {"source_id": 562, "product_id": 848, "item_number": 1848, "name": "عطر جو 50مل مغلف", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 557, "product_id": 852, "item_number": 1852, "name": "معطر جو 50مل مدور مع عودان", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 551, "product_id": 858, "item_number": 1858, "name": "مكرمية قوس قزح حجم صغير 4سم", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 550, "product_id": 859, "item_number": 1859, "name": "مكرمية قوس قزح حجم صغير 4سم", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 546, "product_id": 861, "item_number": 1861, "name": "معطر جو سحاب مميز مقاس(16.5*6.5*3)", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 545, "product_id": 862, "item_number": 1862, "name": "كوتة سلة للورد والهدايا (36*21سم)", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 544, "product_id": 863, "item_number": 1863, "name": "كوتة سلة للورد والتوزيعات (36*21سم)", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 532, "product_id": 868, "item_number": 1868, "name": "عطر لانكوم 30مل", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 526, "product_id": 874, "item_number": 1874, "name": "مبخرة ريزون", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 525, "product_id": 875, "item_number": 1875, "name": "مبخرة ريزون", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 522, "product_id": 878, "item_number": 1878, "name": "مبخرة ريزون", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 517, "product_id": 881, "item_number": 1881, "name": "مبخرة فخار", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 510, "product_id": 887, "item_number": 1887, "name": "صينية خشب للضيافة مقاس(40*30)", "status": "zeroed", "before_stock": 9996, "product_zeroed": true, "variants": []}
+- {"source_id": 506, "product_id": 891, "item_number": 1891, "name": "عطر شانيل 30مل", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 505, "product_id": 892, "item_number": 1892, "name": "عطر my way 30مل", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 478, "product_id": 912, "item_number": 1912, "name": "سكاندال 30 مل", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 475, "status": "skipped_error", "reason": "invalid_price"}
+- {"source_id": 468, "product_id": 920, "item_number": 1920, "name": "قنينة ماء زمزم سادى", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 463, "product_id": 925, "item_number": 1925, "name": "منديل كرت للرقص(22سم) أحمر", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 462, "product_id": 926, "item_number": 1926, "name": "منديل رقص  (22سم)", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 458, "product_id": 927, "item_number": 1927, "name": "مبخرة ريزن", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 444, "product_id": 939, "item_number": 1939, "name": "اكياس شفاف (25*18)بدون لاصق", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 442, "product_id": 941, "item_number": 1941, "name": "اكياس نايلون شفاف (9*12+3) مع لاصق", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 426, "product_id": 954, "item_number": 1954, "name": "علبة شفاف (7.5*7.5*12) قاعدة ابيض", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 418, "product_id": 960, "item_number": 1960, "name": "رد قرنفل وسط (15فرع)", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 410, "product_id": 966, "item_number": 1966, "name": "ورد جوري 9 فروع", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 409, "product_id": 967, "item_number": 1967, "name": "ورد جوري 9 فروع", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 408, "product_id": 968, "item_number": 1968, "name": "ورد جوري 9 فروع", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 382, "product_id": 220, "item_number": 1220, "name": "منظم اكسسوار مخمل 10*10سم", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 381, "product_id": 992, "item_number": 1992, "name": "منظم اكسسور مخمل 10*10سم", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 380, "product_id": 993, "item_number": 1993, "name": "منظم اكسسوار مربع مخمل مقاس 10*10", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 359, "product_id": 1011, "item_number": 2011, "name": "مسبحة لولو 99حبة", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 358, "product_id": 1012, "item_number": 2012, "name": "مسبحة لولو 99حبة", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 324, "product_id": 1040, "item_number": 2040, "name": "مدالية ميلامين (بلاستيك مقوى)", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 302, "product_id": 1059, "item_number": 2059, "name": "سلة قش حجم صغير للتوزيعات", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 274, "product_id": 1065, "item_number": 2065, "name": "ورد ليمونيوم خمري", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 256, "product_id": 1081, "item_number": 2081, "name": "صينية اكريلك شفاف ثقيلة(40*30سم)", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 246, "product_id": 1088, "item_number": 2088, "name": "كوتة بيبي أبيض (9*5.5سم)", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 245, "product_id": 1089, "item_number": 2089, "name": "كوتة سادى زهري (9*5.5سم)", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 190, "product_id": 1104, "item_number": 2104, "name": "هرم للخواتم حجم صغير (6*4سم)", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 188, "status": "skipped_error", "reason": "SupplierMissing"}
+- {"source_id": 186, "status": "skipped_error", "reason": "SupplierMissing"}
+- {"source_id": 182, "status": "skipped_error", "reason": "SupplierMissing"}
+- {"source_id": 179, "status": "skipped_error", "reason": "SupplierMissing"}
+- {"source_id": 174, "product_id": 1119, "item_number": 2119, "name": "صندوق زجاج اطار نحاس ذهبي (25*15سم)", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 136, "product_id": 1139, "item_number": 2139, "name": "شبر كلفة عرض (3سم)", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 112, "status": "skipped_error", "reason": "SupplierMissing"}
+- {"source_id": 110, "product_id": 1144, "item_number": 2144, "name": "كيس بلاستيك مقوى 20*15.5*8.5 سم", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 109, "status": "skipped_error", "reason": "SupplierMissing"}
+- {"source_id": 96, "product_id": 1156, "item_number": 2156, "name": "علبة اكريلك شنتة 12*10", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": [{"id": 2273, "stock_quantity": 10000, "name": "بالحبة"}, {"id": 2274, "stock_quantity": 10000, "name": "12 حبة"}]}
+- {"source_id": 80, "product_id": 1164, "item_number": 2164, "name": "سلة قش لتوزيعات العطور", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 71, "product_id": 1169, "item_number": 2169, "name": "ع اقحوان زهر 5 سم", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 70, "product_id": 1170, "item_number": 2170, "name": "شع ورد الاقحوان ابيض مع الاصفر 5 سم", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 68, "product_id": 1172, "item_number": 2172, "name": "شمع ببلز أزرق 4 سم", "status": "zeroed", "before_stock": 9985, "product_zeroed": true, "variants": []}
+- {"source_id": 54, "status": "skipped_error", "reason": "simple_price_not_verified"}
+- {"source_id": 33, "product_id": 1200, "item_number": 2200, "name": "دب عظم زهر", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 22, "product_id": 1208, "item_number": 2208, "name": "ورد لولو", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
+- {"source_id": 11, "status": "skipped_error", "reason": "simple_price_not_verified"}
+- {"source_id": 5, "product_id": 1221, "item_number": 2221, "name": "عطر شانيل (30مل)", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": [{"id": 2535, "stock_quantity": 9950, "name": "ذهبي"}]}
+- {"source_id": 2, "product_id": 1222, "item_number": 2222, "name": "مراية قلاب مدور حديد", "status": "zeroed", "before_stock": 10000, "product_zeroed": true, "variants": []}
