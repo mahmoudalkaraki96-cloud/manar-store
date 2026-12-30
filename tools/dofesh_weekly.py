@@ -1,6 +1,7 @@
 """Weekly supplier availability and new draft import; never replenish or publish."""
 import argparse
 import json
+import re
 import time
 from pathlib import Path
 from datetime import datetime
@@ -13,19 +14,26 @@ from dofesh_missing_draft_import import extract, import_one
 
 FOLDER=Path('docs/dofesh-weekly')
 
+SOLD_OUT=norm('هذا المنتج غير متوفر حالياً، سنقوم بتوفيره قريباً')
+
+def sold_out(root):
+    # Dofesh prints this sentence in its own element above the title. The same page also has similar
+    # words inside a script and an option warning, so the element text must match exactly.
+    return any(norm(n.text())==SOLD_OUT for n in root.all() if n.tag=='div') or 'هذا المنتج لم يعد متوفر' in root.text()
+
 def stock_plan(data,sid,variants):
     tree=HTML(unpack(data)).root
     roots=[n for n in tree.all() if n.a.get('id')=='this-is-product']
-    import re
     if len(roots)!=1 or not re.search(r'رقم المنتج\s+'+str(sid)+r'(?!\d)',tree.text()):
         raise ValueError('source_identity_not_verified')
     root=roots[0]
-    if len([n for n in root.all() if n.tag=='h1'])!=1:raise ValueError('title_not_verified')
-    if 'هذا المنتج لم يعد متوفر' in root.text():return True,[v['id'] for v in variants]
+    # The supplier page repeats the same title in two h1 elements; only different titles are ambiguous.
+    if len({norm(n.text()) for n in root.all() if n.tag=='h1' and n.text().strip()})!=1:raise ValueError('title_not_verified')
+    if sold_out(root):return True,[v['id'] for v in variants]
     source=parse_product(data,sid)
     if source['variants']:
         unavailable={norm(v['name']) for v in source['variants'] if not v['active']}
-        return all(not v['active'] for v in source['variants']),[v['id'] for v in variants if norm(v['name']) in unavailable]
+        return all(not v['active'] for v in source['variants']) and {norm(v['name']) for v in variants if v['name']}<=unavailable,[v['id'] for v in variants if norm(v['name']) in unavailable]
     buy=[n for n in root.all() if n.a.get('id')=='addToCart']
     # Disabled purchase alone can be a form requirement. Only explicit sold-out text zeros simple items.
     if len(buy)!=1:raise ValueError('availability_unknown')
@@ -93,19 +101,25 @@ def main():
                     for pid in sorted(links[sid]):state['results'].append(zero_stock(db,pid,data,sid,args.mode=='apply'))
                 elif norm(cards[sid]['name']) in names:state['results'].append({'source_id':sid,'status':'possible_name_match'})
                 else:
+                    if stock_plan(data,sid,[])[0]:state['results'].append({'source_id':sid,'status':'unavailable'});save(state);continue
                     source=extract(data,sid)
                     state['results'].append(import_one(db,sid,source,args.mode))
                     if args.mode=='apply':products,links,names=local_catalog(db)
             except SupplierBlocked:raise
             except Exception as e:
                 # Read/parse errors do not zero or import anything. Never print credentials or response bodies.
-                state['results'].append({'source_id':sid,'status':'skipped_error','reason':type(e).__name__})
+                state['results'].append({'source_id':sid,'status':'skipped_error','reason':str(e) if type(e) is ValueError and re.fullmatch(r'[a-z_]{1,80}',str(e)) else type(e).__name__})
                 if isinstance(e,RuntimeError) and not isinstance(e,SupplierMissing):raise
             save(state)
+            zeroed=sum(r['status'] in ('zeroed','would_zero') for r in state['results'])
+            if zeroed>=100 and zeroed*2>len(state['results']):raise ValueError('too_many_sold_out')
             print(f"source={sid} status={state['results'][-1]['status']}",flush=True)
         state['status']='completed' if len(ids)<=args.limit else 'limited'
+        # A run that could not check most products must not look successful.
+        failed=sum(r['status']=='skipped_error' and r.get('reason')!='SupplierMissing' for r in state['results'])
+        if failed*2>len(state['results']):raise ValueError('most_products_not_checked')
     except Exception as e:
-        state['status']='failed';state['error']=type(e).__name__
+        state['status']='failed';state['error']=str(e) if type(e) is ValueError and re.fullmatch(r'[a-z_]{1,80}',str(e)) else type(e).__name__
     finally:
         save(state)
         with Path('STORE-PROGRESS.md').open('a',encoding='utf-8') as f:
