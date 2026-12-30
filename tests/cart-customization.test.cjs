@@ -17,3 +17,11 @@ test('ordinary products merge normally while sold out products cannot prompt or 
 
 
 test('disabled tracking permits zero-stock variant cart additions and synchronization',()=>{const {api}=setup(),p={...product,inventoryEnabled:false,inStock:false,stock:0,customFields:[],variants:[{id:8,name:'خيار',stock:0,price:15}]};api.addCartItem(p,p.variants[0],2);const cart=api.loadCart();assert.equal(Object.values(cart)[0].qty,2);const synced=api.syncCart(cart,[p]);assert.equal(Object.values(synced)[0].qty,2);assert.equal(p.stock,0);assert.equal(p.variants[0].stock,0)});
+
+test('1.13.3: the policy consent box starts ticked and unticking it still blocks the order',()=>{
+ const checkout=require('node:fs').readFileSync('app/components/CheckoutModal.tsx','utf8');
+ assert.match(checkout,/\[policyAccepted,setPolicyAccepted\]=useState\(true\)/);
+ assert.match(checkout,/if\(!policyAccepted\|\|policyVersion==null\)/);
+ assert.match(checkout,/!policyAccepted\|\|policyVersion==null\} onClick/);
+ assert.match(require('node:fs').readFileSync('worker/index.ts','utf8'),/if\(body\.policyAccepted!==true\|\|acceptedPolicyVersion!==currentPolicies\.version\)/);
+});

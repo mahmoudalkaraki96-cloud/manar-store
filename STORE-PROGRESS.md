@@ -2810,6 +2810,10 @@
 - rooms.css, phone only (max-width:859px): .details becomes a wrapping row — category, then price with the favourite button beside it; quantity label hidden and the input matches the 52px add button; productSectionDivider hidden (the description card has its own heading); smaller margins/padding on gallery, divider lines, variants, share row, description, reviews, policies and related products; related heading on one line.
 - Verified by injecting the CSS on live Rokon (375px): page 2848px → 2517px.
 
+## 2026-12-30 (Asia/Hebron) — POLICY-CONSENT-DEFAULT / candidate 1.13.3
+- Owner asked for the policy consent box at checkout to be ticked by default in all stores.
+- CheckoutModal: policyAccepted initial state true; unticking still blocks the order. Server validation and the stored policy version/time are unchanged.
+
 ## 2026-12-25 (Asia/Hebron) — ROOM-CARD-ICONS / candidate 1.13.2
 - Owner asked for category icons in Rokon, then for distinctive icons on the home "shop by section" cards.
 - Data (Rokon only, no code): 42 hand-drawn SVG icons uploaded to rokon-store-media category-icons/ and set as categories.icon_url (7 roots get duotone illustrations, 35 subcategories line icons).
