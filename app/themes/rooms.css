@@ -176,6 +176,7 @@ html[data-theme="rooms"] .cartOverlay .cartItem{background:transparent!important
 html[data-theme="rooms"] .cartOverlay .cartItem img{border-radius:calc(8px*var(--theme-radius,1))!important}
 html[data-theme="rooms"] .cartOverlay .cartSummary{background:var(--r-white)!important;border-top:1px solid var(--r-line)!important;box-shadow:none!important}
 html[data-theme="rooms"] .cartOverlay .cartSummary button:last-child,
+html[data-theme="rooms"] .cartOverlay .cartSummary .cartCheckoutBtn,
 html[data-theme="rooms"] .cartOverlay .cartSummary .mainBtn{min-height:50px;border-radius:999px!important;background:var(--green)!important;color:#fff!important;font-weight:800!important}
 html[data-theme="rooms"] .cartOverlay .cartCustomizationEditor{background:var(--r-white)!important;border:1px solid var(--r-line)!important;box-shadow:none!important}
 

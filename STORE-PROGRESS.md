@@ -2810,6 +2810,11 @@
 - rooms.css, phone only (max-width:859px): .details becomes a wrapping row — category, then price with the favourite button beside it; quantity label hidden and the input matches the 52px add button; productSectionDivider hidden (the description card has its own heading); smaller margins/padding on gallery, divider lines, variants, share row, description, reviews, policies and related products; related heading on one line.
 - Verified by injecting the CSS on live Rokon (375px): page 2848px → 2517px.
 
+## 2026-12-30 (Asia/Hebron) — ZONE-REQUIRED-WHATSAPP-CART / candidate 1.13.4
+- Checkout: the delivery area starts empty and must be chosen; delivery and total stay open until then; the server refuses an order without an area. West Bank is no longer a default anywhere, and a saved address does not preselect the area.
+- Cart: a plain wa.me link under checkout with every item, item number, option, note, discount code and total. It keeps the cart and creates no order.
+- Each tap is stored as whatsapp_cart in marketing_events with the cart value; never as purchase, and never sent to the pixel or gtag.
+
 ## 2026-12-30 (Asia/Hebron) — POLICY-CONSENT-DEFAULT / candidate 1.13.3
 - Owner asked for the policy consent box at checkout to be ticked by default in all stores.
 - CheckoutModal: policyAccepted initial state true; unticking still blocks the order. Server validation and the stored policy version/time are unchanged.

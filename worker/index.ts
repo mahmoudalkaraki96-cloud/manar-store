@@ -457,7 +457,7 @@ async function customerApi(request:Request,env:Env,url:URL):Promise<Response>{
     let rows=await env.DB.prepare("SELECT id,label,recipient_name,phone,city,address,shipping_zone,is_default FROM customer_addresses WHERE account_id=? ORDER BY is_default DESC,id").bind(account.id).all<{id:number;label:string;recipient_name:string;phone:string;city:string;address:string;shipping_zone:string;is_default:number}>();
     if(!rows.results.length&&account.address&&account.city){
       const now=Date.now();
-      await env.DB.prepare("INSERT INTO customer_addresses (account_id,label,recipient_name,phone,city,address,shipping_zone,is_default,created_at,updated_at) VALUES (?,?,?,?,?,?,?,1,?,?)").bind(account.id,"المنزل",account.name,account.phone,account.city,account.address,"west_bank",now,now).run();
+      await env.DB.prepare("INSERT INTO customer_addresses (account_id,label,recipient_name,phone,city,address,shipping_zone,is_default,created_at,updated_at) VALUES (?,?,?,?,?,?,?,1,?,?)").bind(account.id,"المنزل",account.name,account.phone,account.city,account.address,"",now,now).run();
       rows=await env.DB.prepare("SELECT id,label,recipient_name,phone,city,address,shipping_zone,is_default FROM customer_addresses WHERE account_id=? ORDER BY is_default DESC,id").bind(account.id).all<{id:number;label:string;recipient_name:string;phone:string;city:string;address:string;shipping_zone:string;is_default:number}>();
     }
     return json({addresses:rows.results.map(row=>({id:row.id,label:row.label,recipientName:row.recipient_name,phone:row.phone,city:row.city,address:row.address,shippingZone:row.shipping_zone,isDefault:row.is_default!==0}))});
@@ -580,6 +580,8 @@ async function createOrder(request:Request,env:Env,ctx:ExecutionContext){
   if(!await customerRateLimit(env,"order-ip:"+await sha256(orderIp),20,600000)||!await customerRateLimit(env,"order-phone:"+await sha256(phoneDigits),6,1800000))return json({error:"تم إرسال طلبات كثيرة، انتظر قليلًا ثم حاول مجددًا"},{status:429});
   if(!city)return json({error:"المدينة مطلوبة"},{status:400});
   if(!address)return json({error:"العنوان بالتفصيل مطلوب"},{status:400});
+  // 1.13.4: the area sets the delivery price, so an order without one is refused and never falls back to a default.
+  if(!zone)return json({error:"اختاري منطقة التوصيل عشان نكمّل طلبك"},{status:400});
   const shippingRow=await env.DB.prepare("SELECT price_agorot FROM shipping_zones WHERE code=? AND active=1").bind(zone).first<{price_agorot:number}>();
   if(!shippingRow)return json({error:"منطقة التوصيل غير صحيحة أو غير مفعلة"},{status:400});
   let shipping=Number(shippingRow.price_agorot);

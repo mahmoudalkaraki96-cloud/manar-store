@@ -1,9 +1,9 @@
-export type MarketingEventName="page_view"|"view_item"|"add_to_cart"|"begin_checkout"|"purchase"|"purchase_item"|"search";
+export type MarketingEventName="page_view"|"view_item"|"add_to_cart"|"begin_checkout"|"purchase"|"purchase_item"|"search"|"whatsapp_cart";
 interface Statement{bind(...values:unknown[]):Statement;first<T>():Promise<T|null>;all<T>():Promise<{results:T[]}>;run():Promise<unknown>}
 interface Database{prepare(sql:string):Statement;batch?(statements:Statement[]):Promise<unknown>}
 type EventRow={event_name:string;occurred_at:number;local_day:string;local_hour:number;weekday:number;visitor_hash:string;product_id:number|null;order_number:string|null;category:string|null;route:string|null;referrer_host:string|null;source:string|null;medium:string|null;campaign:string|null;value_agorot:number;quantity:number};
 const timezone="Asia/Hebron";
-const allowed=new Set<MarketingEventName>(["page_view","view_item","add_to_cart","begin_checkout","purchase","purchase_item","search"]);
+const allowed=new Set<MarketingEventName>(["page_view","view_item","add_to_cart","begin_checkout","purchase","purchase_item","search","whatsapp_cart"]);
 let lastCleanup=0;
 const clean=(v:unknown,max=100)=>typeof v==="string"?v.trim().replace(/[\u0000-\u001f\u007f]/g,"").slice(0,max):"";
 function cleanSearchTerm(value:unknown){
