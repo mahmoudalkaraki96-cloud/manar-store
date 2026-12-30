@@ -49,4 +49,16 @@ class Tests(unittest.TestCase):
   self.assertEqual(len(db.query('SELECT * FROM audit_logs')),0)
  def test_disabled_simple_button_not_proof(self):
   self.assertEqual(a.stock_plan(page('<span class="price">10 ₪</span><button id="addToCart" disabled>Buy</button>'),42,[]),(False,[]))
+ def test_repeated_title_is_accepted_and_different_titles_are_not(self):
+  double=page('هذا المنتج لم يعد متوفر').replace('<h1>Test</h1>','<h1>Test</h1><h1>Test</h1>')
+  self.assertEqual(a.stock_plan(double,42,[{'id':11,'name':None}]),(True,[11]))
+  with self.assertRaises(ValueError):a.stock_plan(double.replace('<h1>Test</h1>','<h1>Other</h1>',1),42,[])
+ def test_unmatched_local_variant_keeps_product_stock(self):
+  soldout=choices().replace('value="B"','value="B" disabled')
+  self.assertEqual(a.stock_plan(soldout,42,[{'id':11,'name':'A'},{'id':12,'name':'C'}]),(False,[11]))
+ def test_dofesh_sold_out_sentence(self):
+  buy='<span class="price">10 ₪</span><button id="addToCart">Buy</button>'
+  self.assertEqual(a.stock_plan(page('<div class="text-center">هذا المنتج غير متوفر حالياً، سنقوم بتوفيره قريباً</div>'+buy),42,[{'id':11,'name':None}]),(True,[11]))
+  hint='<div>هذا الاختيار لم يعد متوفر في متجرنا</div><script>html("<div>المنتج المطلوب غير متوفر حالياً في متجرنا</div>")</script>'
+  self.assertEqual(a.stock_plan(page(hint+buy),42,[]),(False,[]))
 if __name__=='__main__':unittest.main()
