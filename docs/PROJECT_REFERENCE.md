@@ -71,6 +71,7 @@
 - الزوار والمشاهدات.
 - الموردون والمشتريات.
 - صفحة الطلب الخاصة: جدول order_tracking_keys (1.10.6) من worker/order-page.ts، الصفحة app/order/[key]/page.tsx، والرابط بالإدارة من profile.publicOrigin.
+- 1.13.4: منطقة التوصيل بـCheckoutModal بتبدأ فاضية وإجبارية (ما في منطقة تلقائية ولا من العنوان المحفوظ)، وcreateOrder بيرفض الفاضي. رسالة واتساب السلة بـshared/cart-whatsapp.ts والزر بـShoppingOverlay؛ الحدث whatsapp_cart داخلي بس (trackWhatsappCart).
 - 1.13.3: مربع الموافقة على السياسات بـCheckoutModal بيبدأ معلّم (policyAccepted=true)؛ السيرفر لسا بيطلب policyAccepted وpolicyVersion الحالية.
 - 1.13.2: كروت «تسوّق حسب القسم» (RoomCards، ثيم rooms) بتعرض icon_url تبع القسم بدائرة .roomCardIcon فوق الـlabel لما يكون في صورة غيرها؛ أيقونات ركن على R2 category-icons/.
 - 1.13.1: المتابعة بتفحص 3 صور منتجات حقيقية لكل متجر (checkImages بـscripts/platform-monitor.mjs، checks.images) وتنبيه «الصور مش طالعة» بـmonitor-model.ts.

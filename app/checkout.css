@@ -14,3 +14,7 @@
 }
 /* 1.10.15: the short order link on the success screen. */
 .checkoutOrderLink{display:grid;gap:8px;margin:14px 0 6px;padding:12px;border:1px dashed #d9cfd4;border-radius:calc(12px*var(--theme-radius,1));background:#faf7f8}.checkoutOrderLink small{color:#6b5e65}.checkoutOrderLink code{font-size:15px;font-weight:700;direction:ltr;unicode-bidi:isolate;word-break:break-all}.checkoutOrderLink button{justify-self:center;border:1px solid var(--green,#24794d);background:#fff;color:var(--green,#24794d);border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
+/* 1.13.4: delivery area must be chosen, and the cart can be finished on WhatsApp. */
+.checkoutFields label .checkoutZoneError{color:#9a2424;font-size:13px;font-weight:700}.checkoutFields select[aria-invalid="true"]{border-color:#9a2424}
+.cartWhatsapp{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:8px;padding:8px 12px;border:1px solid #168246;border-radius:calc(9px*var(--theme-radius,1));background:#fff;color:#168246;font-weight:700;text-align:center;text-decoration:none}
+html[data-theme="rooms"] .cartWhatsapp{border-radius:999px;border-color:var(--r-whats);background:var(--r-white);color:var(--r-whats)}
