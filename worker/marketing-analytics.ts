@@ -1,9 +1,9 @@
-export type MarketingEventName="page_view"|"view_item"|"add_to_cart"|"begin_checkout"|"purchase"|"purchase_item"|"search"|"whatsapp_cart";
+export type MarketingEventName="page_view"|"view_item"|"add_to_cart"|"begin_checkout"|"purchase"|"purchase_item"|"search"|"whatsapp_cart"|"assistant_open"|"assistant_add_to_cart";
 interface Statement{bind(...values:unknown[]):Statement;first<T>():Promise<T|null>;all<T>():Promise<{results:T[]}>;run():Promise<unknown>}
 interface Database{prepare(sql:string):Statement;batch?(statements:Statement[]):Promise<unknown>}
 type EventRow={event_name:string;occurred_at:number;local_day:string;local_hour:number;weekday:number;visitor_hash:string;product_id:number|null;order_number:string|null;category:string|null;route:string|null;referrer_host:string|null;source:string|null;medium:string|null;campaign:string|null;value_agorot:number;quantity:number};
 const timezone="Asia/Hebron";
-const allowed=new Set<MarketingEventName>(["page_view","view_item","add_to_cart","begin_checkout","purchase","purchase_item","search","whatsapp_cart"]);
+const allowed=new Set<MarketingEventName>(["page_view","view_item","add_to_cart","begin_checkout","purchase","purchase_item","search","whatsapp_cart","assistant_open","assistant_add_to_cart"]);
 let lastCleanup=0;
 const clean=(v:unknown,max=100)=>typeof v==="string"?v.trim().replace(/[\u0000-\u001f\u007f]/g,"").slice(0,max):"";
 function cleanSearchTerm(value:unknown){
@@ -30,7 +30,7 @@ export async function recordMarketingEvent(request:Request,db:Database){
  const inserts:EventRow[]=[];
  const add=(eventName:MarketingEventName,item?:Record<string,unknown>,amount?:number)=>inserts.push({...base,event_name:eventName,product_id:productId(item?.item_id),order_number:orderNumber,category:clean(item?.item_category,100)||base.category,value_agorot:amount===undefined?base.value_agorot:toAgorot(amount),quantity:Math.min(10000,Math.max(0,Math.trunc(Number(item?.quantity)||base.quantity)))});
  if(event==="purchase"){add("purchase");for(const item of itemValues)add("purchase_item",item,(Number(item.price)||0)*(Number(item.quantity)||1));}
- else if(event==="view_item"||event==="add_to_cart"){if(itemValues.length)for(const item of itemValues)add(event,item,(Number(item.price)||0)*(Number(item.quantity)||1));else add(event);}
+ else if(event==="view_item"||event==="add_to_cart"||event==="assistant_add_to_cart"){if(itemValues.length)for(const item of itemValues)add(event,item,(Number(item.price)||0)*(Number(item.quantity)||1));else add(event);}
  else add(event);
  await purgeOld(db,now);
  if(searchTerm)await db.prepare("INSERT INTO marketing_search_terms (term,occurred_at,local_day,local_hour,weekday) VALUES (?,?,?,?,?)").bind(searchTerm,now,time.day,time.hour,time.weekday).run();

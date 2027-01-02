@@ -1,0 +1,61 @@
+/* 1.14.0: the shopping assistant. Colours come from the store theme; the button sits opposite the WhatsApp one. */
+.assistantLaunch{position:fixed;left:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:540;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 18px;border:0;border-radius:26px;background:var(--green);color:#fff;font:inherit;font-size:15px;font-weight:700;box-shadow:0 4px 14px #0003;cursor:pointer;transition:bottom .2s ease;translate:0 var(--vv-bottom-gap,0px)}
+.assistantLaunch svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body:has(.stickyCartBar) .assistantLaunch{bottom:calc(114px + env(safe-area-inset-bottom,0px))}
+body:has(.cartOverlay,.checkoutOverlay,.imageLightbox,.offerPopupBackdrop,.notifyPrompt,.mobileMenuLayer.open,dialog[open]) .assistantLaunch{display:none}
+.assistantLaunch:focus-visible,.assistantDialog :is(button,a,input):focus-visible{outline:3px solid color-mix(in srgb,var(--green) 55%,#000);outline-offset:2px}
+.assistantDialog{position:fixed;inset:64px 0 0;width:100%;max-width:none;height:auto;max-height:none;margin:0;padding:0;border:0;border-radius:calc(20px*var(--theme-radius,1)) calc(20px*var(--theme-radius,1)) 0 0;overflow:hidden;background:color-mix(in srgb,var(--green) 6%,#fff);color:#23291d}
+.assistantDialog::backdrop{background:#1e1e1e80}
+.assistantPanel{display:flex;flex-direction:column;height:100%}
+.assistantHead{display:flex;align-items:center;gap:8px;padding:10px 20px;padding-inline-end:10px;border-bottom:1px solid #0000001a}
+.assistantHead h2{flex:1;margin:0;font-size:18px}
+.assistantHead button{min-height:44px;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.assistantHead .assistantRestart{padding:0 12px;color:var(--green);font-size:14px;font-weight:700}
+.assistantHead .assistantClose{width:44px;border-radius:50%;background:#0000000d;font-size:24px;line-height:1}
+.assistantBody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column;gap:14px;padding:16px 20px 20px}
+.assistantHead h2,.assistantBody h3{font-weight:700}
+.assistantBody h3{margin:0;font-size:21px;line-height:1.45}
+.assistantBody p{margin:4px 0 0;font-size:14px;color:#565c4e}
+.assistantPhoto{display:block;width:100%;height:100%;object-fit:cover;background:#0000000d}
+.assistantBody :is(.assistantWho,.assistantTypes,.assistantBudgets,.assistantChips)>button{border:1px solid #0000002e;background:#fff;color:inherit;font:inherit;font-weight:700;text-align:start;cursor:pointer}
+.assistantWho{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.assistantWho>button{padding:0;overflow:hidden;border-radius:calc(14px*var(--theme-radius,1))}
+.assistantWho .assistantPhoto{height:104px}
+.assistantWho span:not(.assistantPhoto){display:block;padding:10px 14px 12px;font-size:16px}
+.assistantTypes,.assistantBudgets{display:flex;flex-direction:column;gap:8px}
+.assistantTypes>button{display:flex;align-items:center;gap:14px;min-height:54px;padding:0;overflow:hidden;border-radius:calc(12px*var(--theme-radius,1));font-size:16px!important}
+.assistantTypes .assistantPhoto{width:54px;height:54px;flex:none}
+.assistantBudgets>button{min-height:56px;padding:0 18px;border-radius:calc(12px*var(--theme-radius,1));font-size:17px!important}
+.assistantChips{display:flex;flex-wrap:wrap;gap:8px}
+.assistantChips>button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;font-size:14px!important}
+.assistantChips svg{width:13px;height:13px;fill:none;stroke:var(--green);stroke-width:2.4;stroke-linejoin:round}
+.assistantSkip{align-self:flex-start;min-height:44px;padding:0;border:0;background:none;color:var(--green);font:inherit;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.assistantItem{display:flex;gap:12px;padding:10px;border:1px solid #0000001a;border-radius:calc(14px*var(--theme-radius,1));background:#fff}
+.assistantItem>a{flex:none;width:104px;height:104px;border-radius:calc(9px*var(--theme-radius,1));overflow:hidden}
+.assistantItem>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.assistantItem>div>a{color:inherit;font-size:15px;font-weight:700;line-height:1.45;text-decoration:none;overflow-wrap:anywhere}
+.assistantItem small{font-size:13px;line-height:1.5;color:#565c4e}
+.assistantBuy{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px}
+.assistantBuy b{font-size:18px}
+.assistantBuy :is(button,.assistantOption){display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--green);border-radius:calc(10px*var(--theme-radius,1));background:var(--green);color:#fff;font:inherit;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
+.assistantBuy :is(button.added,.assistantOption){background:#fff;color:var(--green)}
+.assistantMore,.assistantWhatsapp{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:calc(12px*var(--theme-radius,1));font:inherit;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer}
+.assistantMore{border:1px solid #0000003d;background:none;color:inherit}
+.assistantWhatsapp{border:0;background:#1a7a48;color:#fff}
+.assistantWaiting{display:flex;flex-direction:column;gap:12px}
+.assistantWaiting i{height:126px;border-radius:calc(14px*var(--theme-radius,1));background:#fff;animation:assistantPulse 1.4s ease-in-out infinite}
+@keyframes assistantPulse{50%{opacity:.45}}
+.assistantAsk{display:flex;flex-direction:column;gap:6px;padding:10px 20px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid #0000001a;background:#fff}
+.assistantAsk label{font-size:13px;font-weight:700}
+.assistantAsk>div{display:flex;gap:8px}
+.assistantAsk input{flex:1;min-width:0;height:48px;box-sizing:border-box;padding:0 14px;border:1px solid #00000070;border-radius:calc(12px*var(--theme-radius,1));background:#fff;color:inherit;font:inherit;font-size:16px}
+.assistantAsk button{min-width:64px;height:48px;border:0;border-radius:calc(12px*var(--theme-radius,1));background:var(--green);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.assistantAsk button:disabled{opacity:.5;cursor:default}
+.assistantAsk small{font-size:12px;line-height:1.5;color:#565c4e}
+@media(min-width:721px){
+ .assistantLaunch{left:28px;bottom:28px}
+ .assistantDialog{inset:auto auto 28px 28px;width:412px;height:min(720px,calc(100dvh - 56px));border:1px solid #0000002e;border-radius:calc(18px*var(--theme-radius,1));box-shadow:0 18px 50px #00000047}
+ .assistantDialog::backdrop{background:#1e1e1e33}
+}
+@media(prefers-reduced-motion:reduce){.assistantLaunch{transition:none}.assistantWaiting i{animation:none}}
+@media print{.assistantLaunch{display:none!important}}

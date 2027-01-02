@@ -23,6 +23,7 @@
     "deploy:rokon:admin": "npm run db:migrate:rokon:remote && wrangler deploy --config wrangler.rokon.admin.jsonc"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
     "@jsquash/jpeg": "1.6.0",
     "@jsquash/png": "3.1.1",
     "@jsquash/resize": "2.1.1",
