@@ -17,7 +17,7 @@ export type AssistantModel=(system:string,user:string,schema:Record<string,unkno
 
 export const ASSISTANT_MODEL="claude-haiku-5-5",ASSISTANT_DAILY_CAP=300;
 // USD per million tokens for prompts up to 100K tokens; used only for the estimate in the admin.
-const PRICE={input:0.1,output:0.5},CANDIDATES=40,AI_PICKS=8,CALL_TIMEOUT_MS=9_000;
+const PRICE={input:0.1,output:0.5},CANDIDATES=40,AI_PICKS=8,CALL_TIMEOUT_MS=8_000;
 const DAY_SCHEMA="CREATE TABLE IF NOT EXISTS assistant_daily (day TEXT PRIMARY KEY, questions INTEGER NOT NULL DEFAULT 0, failures INTEGER NOT NULL DEFAULT 0, input_tokens INTEGER NOT NULL DEFAULT 0, output_tokens INTEGER NOT NULL DEFAULT 0)";
 const today=(now:number)=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Hebron",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(now));
 
@@ -88,7 +88,8 @@ export async function askAssistantModel(model:AssistantModel,data:CatalogRespons
 export function claudeModel(apiKey:string):AssistantModel{
  return async(system,user,schema,maxTokens)=>{
   const {default:Anthropic}=await import("@anthropic-ai/sdk");
-  const client=new Anthropic({apiKey,timeout:CALL_TIMEOUT_MS,maxRetries:1});
+  // No retries: a shopper is waiting, and the plain ranking answers at once if this call fails.
+  const client=new Anthropic({apiKey,timeout:CALL_TIMEOUT_MS,maxRetries:0});
   const response=await client.messages.create({model:ASSISTANT_MODEL,max_tokens:maxTokens,system,messages:[{role:"user",content:user}],output_config:{effort:"low",format:{type:"json_schema",schema}}});
   if(response.stop_reason!=="end_turn")throw new Error(`assistant_stop_${response.stop_reason}`);
   const text=response.content.flatMap(block=>block.type==="text"?[block.text]:[]).at(-1)||"";
