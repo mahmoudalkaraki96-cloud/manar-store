@@ -9,6 +9,7 @@ import ShoppingOverlay from "./components/ShoppingOverlay";
 import StickyCartBar from "./components/StickyCartBar";
 import CartCustomization from "./components/CartCustomization";
 import WhatsAppButton from "./components/WhatsAppButton";
+import StoreAssistant from "./components/StoreAssistant";
 import "./sticky-cart.css";
 import "./globals.css";
 import "./variant-availability.css";
@@ -24,6 +25,7 @@ import "./themes/rooms.css";
 import "./product-buybox.css";
 import "./order-page.css";
 // 1.12.1: the chosen option stands out in every theme; last so it wins.
+import "./store-assistant.css";
 import "./selected-choice.css";
 
 export const metadata:Metadata={
@@ -48,7 +50,7 @@ export const viewport:Viewport={
 
 export default function RootLayout({children}:{children:React.ReactNode}){
  // lang/dir are written by the worker from the store's language settings; StoreLanguageProvider keeps them in sync.
- return <html suppressHydrationWarning><body><StoreLanguageProvider><StoreRefresh/><StoreSeo/><StoreTheme/><PwaRegister/><StoreShell>{children}</StoreShell><StickyCartBar/><ShoppingOverlay/><CartCustomization/><WhatsAppButton/></StoreLanguageProvider></body></html>
+ return <html suppressHydrationWarning><body><StoreLanguageProvider><StoreRefresh/><StoreSeo/><StoreTheme/><PwaRegister/><StoreShell>{children}</StoreShell><StickyCartBar/><ShoppingOverlay/><CartCustomization/><WhatsAppButton/><StoreAssistant/></StoreLanguageProvider></body></html>
 }
 
 

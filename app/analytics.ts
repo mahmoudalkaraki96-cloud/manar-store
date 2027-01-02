@@ -19,7 +19,7 @@ export type AnalyticsItem = {
   quantity?: number;
 };
 
-type InternalEvent="page_view"|"view_item"|"add_to_cart"|"begin_checkout"|"purchase"|"search"|"whatsapp_cart";
+type InternalEvent="page_view"|"view_item"|"add_to_cart"|"begin_checkout"|"purchase"|"search"|"whatsapp_cart"|"assistant_open"|"assistant_add_to_cart";
 const visitorKey="manar:marketing-visitor:v1",attributionKey="manar:marketing-attribution:v1";
 function internalIdentity(){if(typeof window==="undefined")return"";try{const saved=JSON.parse(localStorage.getItem(visitorKey)||"null") as {id?:string;createdAt?:number}|null;if(saved?.id&&Date.now()-(saved.createdAt||0)<180*86400000)return saved.id;const id=crypto.randomUUID();localStorage.setItem(visitorKey,JSON.stringify({id,createdAt:Date.now()}));return id}catch{return crypto.randomUUID()}}
 function attribution(){if(typeof window==="undefined")return{};try{const current=new URL(window.location.href),stored=JSON.parse(localStorage.getItem(attributionKey)||"null") as Record<string,string>|null,source=current.searchParams.get("utm_source"),medium=current.searchParams.get("utm_medium"),campaign=current.searchParams.get("utm_campaign");if(!stored||source||medium||campaign){const referrer=(()=>{try{const host=new URL(document.referrer).hostname;return host===location.hostname?"":host}catch{return""}})();const next={source:(source||stored?.source||referrer||"direct").slice(0,100),medium:(medium||stored?.medium||"").slice(0,100),campaign:(campaign||stored?.campaign||"").slice(0,140),referrerHost:referrer.slice(0,120)};localStorage.setItem(attributionKey,JSON.stringify(next));return next}return stored}catch{return{}}}
@@ -28,6 +28,9 @@ export function trackSearch(query:string){if(query.trim().length<2)return;record
 
 /** 1.13.4: the cart was opened in WhatsApp. Kept in the store's own events only: it is not a purchase, so gtag and the pixel never see it. */
 export function trackWhatsappCart(value:number,quantity:number){recordInternalEvent("whatsapp_cart",{value,quantity})}
+
+/** 1.14.0: the shopping assistant was opened, or one of its suggestions went into the cart. Store events only, like whatsapp_cart. */
+export function trackAssistant(event:"assistant_open"|"assistant_add_to_cart",item?:AnalyticsItem){recordInternalEvent(event,item?{value:item.price,quantity:1,items:[item]}:{})}
 
 export function trackPageView(pathname: string) {
   if (typeof window === "undefined") return;
